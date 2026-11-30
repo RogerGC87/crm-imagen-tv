@@ -256,6 +256,9 @@ function renderWeekly(){
    Object.values(grouped).forEach(r=>{
      r.descarga2025=nationalHistorical(r.Director,'real2025');
      r.presupuesto2026=nationalHistorical(r.Director,'presupuesto2026');
+     // La descarga Nacional 2026 debe leerse de la misma serie semanal
+     // que alimenta la gráfica; weeklyDetail contiene un acumulado distinto.
+     r.descarga2026=sumWeekly(weeklySource[r.Director],'real2026');
    });
  }
  let rows=Object.values(grouped).map(r=>({...r,variacion:r.descarga2026-r.descarga2025,cumplimiento:r.presupuesto2026?r.descarga2026/r.presupuesto2026:0}));
@@ -264,9 +267,10 @@ function renderWeekly(){
    if(r.descarga2026!==null && r.descarga2026!==undefined)a.c+=r.descarga2026;
    return a;
  },{a:0,b:0,c:0});
- if(nationalOnly&&selected==='Todos'&&weeklySource.Todos){
-   totals.a=nationalHistorical('Todos','real2025');
-   totals.b=nationalHistorical('Todos','presupuesto2026');
+ if(nationalOnly&&weeklySource.Todos){
+   totals.a=nationalHistorical(selected,'real2025');
+   totals.b=nationalHistorical(selected,'presupuesto2026');
+   totals.c=sumWeekly(weeklySource[selected],'real2026');
  }
  document.getElementById('k2025').textContent=money(totals.a);
  document.getElementById('kbudget').textContent=money(totals.b);
@@ -342,7 +346,11 @@ function renderWeekly(){
    if(x['Unidad de negocio']!=='Nacional')a.presupuesto2026+=Number(x.presupuesto2026)||0;
    return a;
  },{descarga2026:0,presupuesto2026:0});
- if(units.includes('Nacional')){
+ if(units.length===1&&units[0]==='Nacional'){
+   // La tarjeta y el gráfico por unidad usan el mismo acumulado semanal validado.
+   unitTotals.descarga2026=sumWeekly(weeklySource[selected],'real2026');
+   unitTotals.presupuesto2026=nationalHistorical(selected,'presupuesto2026');
+ } else if(units.includes('Nacional')){
    const nationalBudget=nationalHistorical(selected==='Todos'?'Todos':selected,'presupuesto2026');
    unitTotals.presupuesto2026+=nationalBudget;
  }
