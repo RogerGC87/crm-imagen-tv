@@ -4256,8 +4256,17 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     if (!frame || event.source !== frame.contentWindow) return;
     if (event.data?.type !== 'crm-descarga-request-session') return;
     try {
-      const { data, error } = await supabaseClient.auth.getSession();
-      const accessToken = !error ? data.session?.access_token : null;
+      let { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      let session = data.session;
+      const forceRefresh = event.data?.force_refresh === true;
+      const expiresSoon = !session?.expires_at || session.expires_at <= Math.floor(Date.now()/1000) + 90;
+      if (forceRefresh || expiresSoon) {
+        const refreshed = await supabaseClient.auth.refreshSession();
+        if (!refreshed.error && refreshed.data.session) session = refreshed.data.session;
+        else if (!session?.access_token || forceRefresh) throw (refreshed.error || new Error('No fue posible renovar la sesión.'));
+      }
+      const accessToken = session?.access_token || null;
       frame.contentWindow.postMessage({ type:'crm-descarga-session', access_token:accessToken }, '*');
     } catch (_) {
       frame.contentWindow.postMessage({ type:'crm-descarga-session', access_token:null }, '*');
