@@ -226,29 +226,51 @@ function renderWeekly(){
  const cutoffWeek=currentISOWeek();
  document.getElementById('pageTitle').textContent=`DESCARGA 2026 | ACUMULADA A LA SEMANA ${cutoffWeek||'—'}`;
  document.getElementById('cutoffLabel').style.display='none';
- // Una sola base para todos los importes: detalle semanal filtrado por unidad,
- // director y corte. Evita mezclar el total histórico global con unidades parciales.
- const detail=(DATA.weeklyDetail||[]).filter(x=>Number(x.week)<=cutoffWeek&&units.includes(x['Unidad de negocio'])&&(selected==='Todos'||x.Director===selected));
- const byDirector={};
+ const allDetail=(DATA.weeklyDetail||[]).filter(x=>Number(x.week)<=cutoffWeek);
+ const detail=allDetail.filter(x=>units.includes(x['Unidad de negocio'])&&(selected==='Todos'||x.Director===selected));
+ const hasNational=units.includes('Nacional');
+ const weeklySource=DATA.weeklyByDirector||{};
+ const weekNo=x=>Number(String(x.semana||'').replace(/\D/g,''));
+ const seriesFor=dir=>weeklySource[dir]||weeklySource.Todos||[];
+ const histValue=(dir,week,field)=>{
+   // weeklyByDirector ya contiene el histórico Nacional homologado.
+   // Nunca se deben restar Local/Digital de esa serie: hacerlo elimina importes válidos.
+   const national = hasNational
+     ? Number((seriesFor(dir).find(x=>weekNo(x)===week)||{})[field]||0)
+     : 0;
+   // Si se seleccionan otras unidades, se agregan sus importes históricos desde weeklyDetail.
+   const otherUnits = allDetail
+     .filter(x=>Number(x.week)===week
+       && x['Unidad de negocio']!=='Nacional'
+       && units.includes(x['Unidad de negocio'])
+       && (dir==='Todos'||x.Director===dir))
+     .reduce((a,x)=>a+(Number(x[field])||0),0);
+   return national + otherUnits;
+ };
+ const actualByDir={};
  detail.forEach(x=>{
    const d=x.Director||'Sin director';
-   if(!byDirector[d])byDirector[d]={Director:d,descarga2025:0,presupuesto2026:0,descarga2026:0};
-   byDirector[d].descarga2025+=Number(x.real2025)||0;
-   byDirector[d].presupuesto2026+=Number(x.presupuesto2026)||0;
-   byDirector[d].descarga2026+=Number(x.real2026)||0;
+   if(!actualByDir[d])actualByDir[d]={Director:d,descarga2026:0};
+   actualByDir[d].descarga2026+=Number(x.real2026)||0;
  });
- let rows=Object.values(byDirector).map(r=>({...r,variacion:r.descarga2026-r.descarga2025,cumplimiento:r.presupuesto2026?r.descarga2026/r.presupuesto2026:0}));
- const totals=detail.reduce((a,x)=>{
-   a.a+=Number(x.real2025)||0; a.b+=Number(x.presupuesto2026)||0; a.c+=Number(x.real2026)||0; return a;
- },{a:0,b:0,c:0});
+ const directorNames=Object.keys(actualByDir);
+ const rows=directorNames.map(d=>{
+   const weeks=[...new Set(allDetail.filter(x=>x.Director===d).map(x=>Number(x.week)))];
+   const descarga2025=weeks.reduce((a,w)=>a+histValue(d,w,'real2025'),0);
+   const presupuesto2026=weeks.reduce((a,w)=>a+histValue(d,w,'presupuesto2026'),0);
+   const descarga2026=actualByDir[d].descarga2026;
+   return {Director:d,descarga2025,presupuesto2026,descarga2026,variacion:descarga2026-descarga2025,cumplimiento:presupuesto2026?descarga2026/presupuesto2026:0};
+ });
+ const allWeeks=[...new Set(allDetail.map(x=>Number(x.week)))].sort((a,b)=>a-b);
+ const totals={a:rows.reduce((a,r)=>a+r.descarga2025,0),b:rows.reduce((a,r)=>a+r.presupuesto2026,0),c:rows.reduce((a,r)=>a+r.descarga2026,0)};
  document.getElementById('k2025').textContent=money(totals.a);
  document.getElementById('kbudget').textContent=money(totals.b);
  document.getElementById('k2026').textContent=money(totals.c);
  document.getElementById('kcomp').textContent=pct(totals.b?totals.c/totals.b:0);
- rows.sort((a,b)=>(b.descarga2026||0)-(a.descarga2026||0));
+ rows.sort((a,b)=>b.descarga2026-a.descarga2026);
  const expanded=window.expandedDirectors||new Set();
  const tableRows=rows.map(r=>{
-   const managerRows=detail.filter(m=>(m.Director||'Sin director')===r.Director);
+   const managerRows=detail.filter(m=>m.Director===r.Director&&!/SIN\s+ASIGNAR/i.test(String(m.Gerente||'')));
    const mgr={};
    managerRows.forEach(m=>{
      const name=m.Gerente||'Sin gerente';
@@ -257,35 +279,25 @@ function renderWeekly(){
      mgr[name].presupuesto2026+=Number(m.presupuesto2026)||0;
      mgr[name].descarga2026+=Number(m.real2026)||0;
    });
-   const isOpen=expanded.has(r.Director);
-   const v=r.descarga2026-r.descarga2025;
-   const va=r.descarga2026-r.presupuesto2026;
-   const pctAnterior=r.descarga2025?v/r.descarga2025:0;
-   const pctPpto=r.presupuesto2026?(r.descarga2026/r.presupuesto2026)-1:0;
+   const isOpen=expanded.has(r.Director), v=r.descarga2026-r.descarga2025, va=r.descarga2026-r.presupuesto2026;
+   const pctAnterior=r.descarga2025?v/r.descarga2025:0, pctPpto=r.presupuesto2026?(r.descarga2026/r.presupuesto2026)-1:0;
    const directorHtml=`<tr class="director-row"><td><button class="director-toggle" data-director="${r.Director}" aria-expanded="${isOpen}"><span class="chev">▶</span> ${r.Director}</button></td><td>${money(r.descarga2025)}</td><td>${money(r.presupuesto2026)}</td><td>${money(r.descarga2026)}</td><td class="${v>=0?'pos':'neg'}">${money(v)}</td><td class="${pctAnterior>=0?'pos':'neg'}">${pct(pctAnterior)}</td><td class="${va>=0?'pos':'neg'}">${money(va)}</td><td class="${pctPpto>=0?'pos':'neg'}">${pct(pctPpto)}</td></tr>`;
    const children=Object.values(mgr).sort((a,b)=>b.descarga2026-a.descarga2026).map(g=>{
-     const gv=g.descarga2026-g.descarga2025, gva=g.descarga2026-g.presupuesto2026;
-     const gpctAnterior=g.descarga2025?gv/g.descarga2025:0, gpctPpto=g.presupuesto2026?(g.descarga2026/g.presupuesto2026)-1:0;
-     return `<tr class="manager-row" data-parent="${r.Director}" ${isOpen?'':'hidden'}><td><span class="manager-label">↳ ${g.Gerente}</span></td><td>${money(g.descarga2025)}</td><td>${money(g.presupuesto2026)}</td><td>${money(g.descarga2026)}</td><td class="${gv>=0?'pos':'neg'}">${money(gv)}</td><td class="${gpctAnterior>=0?'pos':'neg'}">${pct(gpctAnterior)}</td><td class="${gva>=0?'pos':'neg'}">${money(gva)}</td><td class="${gpctPpto>=0?'pos':'neg'}">${pct(gpctPpto)}</td></tr>`;
+     const gv=g.descarga2026-g.descarga2025,gva=g.descarga2026-g.presupuesto2026;
+     const gpctAnterior=g.descarga2025?gv/g.descarga2025:0,gpctPpto=g.presupuesto2026?(g.descarga2026/g.presupuesto2026)-1:0;
+     return `<tr class="manager-row" data-parent="${r.Director}" ${isOpen?'':'hidden'}><td><span class="manager-label">↳ ${g.Gerente}</span></td><td>${hasNational?'—':money(g.descarga2025)}</td><td>${hasNational?'—':money(g.presupuesto2026)}</td><td>${money(g.descarga2026)}</td><td class="${gv>=0?'pos':'neg'}">${money(gv)}</td><td class="${gpctAnterior>=0?'pos':'neg'}">${pct(gpctAnterior)}</td><td class="${gva>=0?'pos':'neg'}">${money(gva)}</td><td class="${gpctPpto>=0?'pos':'neg'}">${pct(gpctPpto)}</td></tr>`;
    }).join('');
    return directorHtml+children;
  }).join('');
- document.getElementById('tbody').innerHTML=tableRows+`<tr class="total"><td>TOTAL</td><td>${money(totals.a)}</td><td>${money(totals.b)}</td><td>${money(totals.c)}</td><td class="${totals.c-totals.a>=0?'pos':'neg'}">${money(totals.c-totals.a)}</td><td class="${totals.c-totals.a>=0?'pos':'neg'}">${pct(totals.a?(totals.c-totals.a)/totals.a:0)}</td><td class="${totals.c-totals.b>=0?'pos':'neg'}">${money(totals.c-totals.b)}</td><td class="${totals.c-totals.b>=0?'pos':'neg'}">${pct(totals.b?(totals.c/totals.b)-1:0)}</td></tr>`;
+ const unresolved=detail.some(x=>/SIN\s+ASIGNAR/i.test(String(x.Gerente||'')));
+ const note=unresolved?'<tr><td colspan="8" style="font-size:11px;color:#64748b;padding:8px 12px">Nota: el total por director incluye registros cuyo gerente no viene identificado en el detalle semanal; se conservan en el total para no perder inversión y se excluyen del desglose por gerente hasta validar su asignación.</td></tr>':'';
+ document.getElementById('tbody').innerHTML=tableRows+note+`<tr class="total"><td>TOTAL</td><td>${money(totals.a)}</td><td>${money(totals.b)}</td><td>${money(totals.c)}</td><td class="${totals.c-totals.a>=0?'pos':'neg'}">${money(totals.c-totals.a)}</td><td class="${totals.a?(totals.c-totals.a)>=0?'pos':'neg':'pos'}">${pct(totals.a?(totals.c-totals.a)/totals.a:0)}</td><td class="${totals.c-totals.b>=0?'pos':'neg'}">${money(totals.c-totals.b)}</td><td class="${totals.b?(totals.c-totals.b)>=0?'pos':'neg':'pos'}">${pct(totals.b?(totals.c/totals.b)-1:0)}</td></tr>`;
  document.querySelectorAll('.director-toggle').forEach(btn=>btn.addEventListener('click',()=>{
-   const dir=btn.dataset.director; window.expandedDirectors=window.expandedDirectors||new Set();
-   const nowOpen=!window.expandedDirectors.has(dir);
-   if(nowOpen)window.expandedDirectors.add(dir);else window.expandedDirectors.delete(dir);
-   btn.setAttribute('aria-expanded',String(nowOpen));
-   document.querySelectorAll(`.manager-row[data-parent="${dir}"]`).forEach(tr=>tr.hidden=!nowOpen);
+   const dir=btn.dataset.director;window.expandedDirectors=window.expandedDirectors||new Set();
+   const nowOpen=!window.expandedDirectors.has(dir);if(nowOpen)window.expandedDirectors.add(dir);else window.expandedDirectors.delete(dir);
+   btn.setAttribute('aria-expanded',String(nowOpen));document.querySelectorAll(`.manager-row[data-parent="${dir}"]`).forEach(tr=>tr.hidden=!nowOpen);
  }));
- // La gráfica se construye desde el mismo detalle ya filtrado; Nacional + Local
- // ahora suma ambas unidades semana por semana, igual que las tarjetas y la tabla.
- const weeklyMap=new Map();
- detail.forEach(x=>{
-   const w=Number(x.week); if(!weeklyMap.has(w))weeklyMap.set(w,{semana:`Sem ${w}`,real2025:0,presupuesto2026:0,real2026:0});
-   const o=weeklyMap.get(w); o.real2025+=Number(x.real2025)||0; o.presupuesto2026+=Number(x.presupuesto2026)||0; o.real2026+=Number(x.real2026)||0;
- });
- const weeklySeries=[...weeklyMap.values()].sort((a,b)=>Number(a.semana.replace(/\D/g,''))-Number(b.semana.replace(/\D/g,'')));
+ const weeklySeries=allWeeks.map(w=>({semana:`Sem ${w}`,real2025:histValue(selected,w,'real2025'),presupuesto2026:histValue(selected,w,'presupuesto2026'),real2026:detail.filter(x=>Number(x.week)===w).reduce((a,x)=>a+(Number(x.real2026)||0),0)}));
  if(weeklyChart)weeklyChart.destroy();
  weeklyChart=new Chart(document.getElementById('weeklyChart'),{type:'bar',data:{labels:weeklySeries.map(x=>x.semana),datasets:[
    {type:'bar',label:'Desc 2026',data:weeklySeries.map(x=>x.real2026),backgroundColor:'#286a9f',borderColor:'#286a9f',borderWidth:0,barPercentage:.82,categoryPercentage:.88,order:3},
@@ -293,10 +305,10 @@ function renderWeekly(){
    {type:'line',label:'Ppto 2026',data:weeklySeries.map(x=>x.presupuesto2026),borderColor:'#ef233c',backgroundColor:'#ef233c',borderDash:[6,5],fill:false,tension:.25,pointRadius:2.5,pointHoverRadius:5,borderWidth:2,order:1}
  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': $'+(ctx.parsed.y/1000000).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' M'}}},scales:{x:{grid:{display:false},ticks:{maxRotation:55,minRotation:45,font:{size:10}}},y:{beginAtZero:true,grid:{color:'rgba(120,140,160,.12)'},ticks:{callback:v=>'$'+(v/1000000).toFixed(1)+' M'}}}}});
  if(unitChart)unitChart.destroy();
- const unitSums={};
- detail.forEach(x=>{const u=x['Unidad de negocio'];if(!unitSums[u])unitSums[u]={real2026:0,budget:0};unitSums[u].real2026+=Number(x.real2026)||0;unitSums[u].budget+=Number(x.presupuesto2026)||0;});
+ const unitSums={};detail.forEach(x=>{const u=x['Unidad de negocio'];if(!unitSums[u])unitSums[u]={real2026:0,budget:0};unitSums[u].real2026+=Number(x.real2026)||0;});
+ units.forEach(u=>{if(u==='Nacional'){unitSums[u]=unitSums[u]||{real2026:0,budget:0};unitSums[u].budget=allWeeks.reduce((a,w)=>a+histValue(selected,w,'presupuesto2026'),0);}else if(unitSums[u])unitSums[u].budget=detail.filter(x=>x['Unidad de negocio']===u).reduce((a,x)=>a+(Number(x.presupuesto2026)||0),0);});
  const unitLabels=units.filter(u=>unitSums[u]);
- unitChart=new Chart(document.getElementById('unitChart'),{type:'bar',data:{labels:unitLabels,datasets:[{label:'Descarga 2026',data:unitLabels.map(u=>unitSums[u].real2026),backgroundColor:'#8aa5c4'},{label:'Presupuesto 2026',data:unitLabels.map(u=>unitSums[u].budget),backgroundColor:'#f15a24'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',align:'center',labels:{boxWidth:18,boxHeight:12,padding:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+money(ctx.parsed.y)}}},scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+(v/1000000).toFixed(0)+' M'}}}}});
+ unitChart=new Chart(document.getElementById('unitChart'),{type:'bar',data:{labels:unitLabels,datasets:[{label:'Descarga 2026',data:unitLabels.map(u=>unitSums[u].real2026),backgroundColor:'#8aa5c4'},{label:'Presupuesto 2026',data:unitLabels.map(u=>unitSums[u].budget),backgroundColor:'#f15a24'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',align:'center',labels:{boxWidth:18,boxHeight:12,padding:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+money(ctx.parsed.y)}},},scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+(v/1000000).toFixed(0)+' M'}}}}});
 }
 
 const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
