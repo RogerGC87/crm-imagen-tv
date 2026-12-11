@@ -235,8 +235,11 @@ function renderWeekly(){
  const histValue=(dir,week,field)=>{
    // weeklyByDirector ya contiene el histórico Nacional homologado.
    // Nunca se deben restar Local/Digital de esa serie: hacerlo elimina importes válidos.
+   const nationalSeries = (dir==='Todos' && Array.isArray(DATA.weekly))
+     ? DATA.weekly
+     : seriesFor(dir);
    const national = hasNational
-     ? Number((seriesFor(dir).find(x=>weekNo(x)===week)||{})[field]||0)
+     ? Number((nationalSeries.find(x=>weekNo(x)===week)||{})[field]||0)
      : 0;
    // Si se seleccionan otras unidades, se agregan sus importes históricos desde weeklyDetail.
    const otherUnits = allDetail
