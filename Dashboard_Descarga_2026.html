@@ -304,10 +304,7 @@ function renderWeekly(){
    real2025:histValue(selected,w,'real2025'),
    // El presupuesto semanal se suma desde el detalle de la misma semana,
    // evitando tomar importes precalculados/cargados en la serie histórica.
-   presupuesto2026:allDetail.filter(x=>Number(x.week)===w
-     && units.includes(x['Unidad de negocio'])
-     && (selected==='Todos'||x.Director===selected))
-     .reduce((a,x)=>a+(Number(x.presupuesto2026)||0),0),
+   presupuesto2026:histValue(selected,w,'presupuesto2026'),
    real2026:detail.filter(x=>Number(x.week)===w).reduce((a,x)=>a+(Number(x.real2026)||0),0)
  }));
  if(weeklyChart)weeklyChart.destroy();
@@ -323,27 +320,35 @@ function renderWeekly(){
  unitChart=new Chart(document.getElementById('unitChart'),{type:'bar',data:{labels:unitLabels,datasets:[{label:'Descarga 2026',data:unitLabels.map(u=>unitSums[u].real2026),backgroundColor:'#8aa5c4'},{label:'Presupuesto 2026',data:unitLabels.map(u=>unitSums[u].budget),backgroundColor:'#f15a24'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',align:'center',labels:{boxWidth:18,boxHeight:12,padding:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+money(ctx.parsed.y)}},},scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+(v/1000000).toFixed(0)+' M'}}}}});
   const chartPanel=document.querySelector('.unit-panel');
   const directorPanel=document.querySelector('.director-panel');
-  const unitChartBox=document.querySelector('.unit-panel .chartbox');
+  const unitChartBox=document.querySelector('.unit-panel .unit-chartbox');
   const syncUnitChartHeight=()=>{
     if(!chartPanel||!directorPanel||!unitChartBox)return;
     if(window.matchMedia('(max-width:1100px)').matches){
+      chartPanel.style.height='';
       unitChartBox.style.height='260px';
     }else{
-      const head=chartPanel.querySelector('.panelhead');
-      const panelStyle=getComputedStyle(chartPanel);
-      const verticalPadding=parseFloat(panelStyle.paddingTop)+parseFloat(panelStyle.paddingBottom);
-      const headHeight=head?head.getBoundingClientRect().height+16:50;
-      const target=Math.max(250,directorPanel.getBoundingClientRect().height-verticalPadding-headHeight);
-      unitChartBox.style.height=target+'px';
+      // Igualar la tarjeta completa a la tabla; el canvas ocupa el espacio
+      // restante debajo del encabezado. Esto funciona al abrir y cerrar filas.
+      const panelHeight=Math.ceil(directorPanel.getBoundingClientRect().height);
+      chartPanel.style.height=panelHeight+'px';
+      const header=chartPanel.querySelector('.panelhead');
+      const headerHeight=header?header.getBoundingClientRect().height:0;
+      const styles=getComputedStyle(chartPanel);
+      const innerHeight=panelHeight-parseFloat(styles.paddingTop)-parseFloat(styles.paddingBottom);
+      unitChartBox.style.height=Math.max(250,innerHeight-headerHeight-2)+'px';
     }
-    if(unitChart)unitChart.resize();
+    if(unitChart){unitChart.resize();unitChart.update('none');}
   };
-  requestAnimationFrame(syncUnitChartHeight);
-  if(directorPanel && window.ResizeObserver){
-    if(window.unitChartResizeObserver)window.unitChartResizeObserver.disconnect();
+  requestAnimationFrame(()=>requestAnimationFrame(syncUnitChartHeight));
+  if(window.unitChartResizeObserver)window.unitChartResizeObserver.disconnect();
+  if(window.ResizeObserver){
     window.unitChartResizeObserver=new ResizeObserver(()=>requestAnimationFrame(syncUnitChartHeight));
     window.unitChartResizeObserver.observe(directorPanel);
+    const tableBody=document.getElementById('tbody');
+    if(tableBody)window.unitChartResizeObserver.observe(tableBody);
   }
+  window.removeEventListener('resize',window.syncUnitChartHeightHandler||(()=>{}));
+  window.syncUnitChartHeightHandler=syncUnitChartHeight;
   window.addEventListener('resize',syncUnitChartHeight);
 }
 
