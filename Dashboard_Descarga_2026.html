@@ -16,7 +16,7 @@ h1{font-size:34px;letter-spacing:-1px;margin:7px 0 4px;color:#172945}.sub{color:
 .chartbox{height:330px;position:relative}.unit-chartbox{height:230px;max-width:520px;margin:0 auto}
 .monthly-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .monthly-chart-panel{margin:0;min-width:0}.monthly-chart-panel .chartbox{height:290px}
-@media(max-width:850px){.monthly-charts{grid-template-columns:1fr}.monthly-chart-panel .chartbox{height:260px}}.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.comparison-layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(260px,.75fr);gap:16px;align-items:stretch}.director-panel,.unit-panel{margin-top:17px}.unit-panel{display:flex;flex-direction:column;min-width:0}.unit-panel .chartbox{flex:1;min-height:250px}.unit-chartbox{height:auto;max-width:100%;margin:0}.weekly-panel{margin-top:16px}.legend{font-size:11px;color:var(--muted)}
+@media(max-width:850px){.monthly-charts{grid-template-columns:1fr}.monthly-chart-panel .chartbox{height:260px}}.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.comparison-layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(260px,.75fr);gap:16px;align-items:start}.director-panel,.unit-panel{margin-top:17px}.unit-panel{display:flex;flex-direction:column;min-width:0}.unit-panel .chartbox{flex:1;min-height:250px}.unit-chartbox{height:auto;max-width:100%;margin:0}.weekly-panel{margin-top:16px}.legend{font-size:11px;color:var(--muted)}
 .note{font-size:11px;color:#7a8798;line-height:1.5;margin-top:15px}
 @media(max-width:1100px){.comparison-layout{grid-template-columns:1fr}.unit-panel .chartbox{height:260px;min-height:260px}}\n@media(max-width:900px){main{padding:24px 16px}.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.kvalue{font-size:22px}h1{font-size:28px}}
@@ -295,7 +295,7 @@ function renderWeekly(){
    const nowOpen=!window.expandedDirectors.has(dir);if(nowOpen)window.expandedDirectors.add(dir);else window.expandedDirectors.delete(dir);
    btn.setAttribute('aria-expanded',String(nowOpen));document.querySelectorAll(`.manager-row[data-parent="${dir}"]`).forEach(tr=>tr.hidden=!nowOpen);
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(typeof syncUnitChartHeight==='function')syncUnitChartHeight();
+     if(typeof scheduleUnitChartHeight==='function')scheduleUnitChartHeight();
      if(unitChart){unitChart.resize();unitChart.update('none');}
    }));
  }));
@@ -327,29 +327,37 @@ function renderWeekly(){
       chartPanel.style.height='';
       unitChartBox.style.height='260px';
     }else{
-      // Igualar la tarjeta completa a la tabla; el canvas ocupa el espacio
-      // restante debajo del encabezado. Esto funciona al abrir y cerrar filas.
-      const panelHeight=Math.ceil(directorPanel.getBoundingClientRect().height);
+      // Medir la tarjeta de directores con el grid alineado al inicio evita
+      // medir la altura estirada por la propia gráfica.
+      const panelHeight=Math.ceil(directorPanel.scrollHeight);
       chartPanel.style.height=panelHeight+'px';
-      const header=chartPanel.querySelector('.panelhead');
-      const headerHeight=header?header.getBoundingClientRect().height:0;
-      const styles=getComputedStyle(chartPanel);
-      const innerHeight=panelHeight-parseFloat(styles.paddingTop)-parseFloat(styles.paddingBottom);
-      unitChartBox.style.height=Math.max(250,innerHeight-headerHeight-2)+'px';
+      const panelStyle=getComputedStyle(chartPanel);
+      const head=chartPanel.querySelector('.panelhead');
+      const headHeight=head?head.getBoundingClientRect().height:0;
+      const available=panelHeight-parseFloat(panelStyle.paddingTop)-parseFloat(panelStyle.paddingBottom)-headHeight-16;
+      unitChartBox.style.height=Math.max(210,available)+'px';
     }
     if(unitChart){unitChart.resize();unitChart.update('none');}
   };
-  requestAnimationFrame(()=>requestAnimationFrame(syncUnitChartHeight));
+  const scheduleUnitChartHeight=()=>requestAnimationFrame(()=>requestAnimationFrame(syncUnitChartHeight));
+  scheduleUnitChartHeight();
+
   if(window.unitChartResizeObserver)window.unitChartResizeObserver.disconnect();
   if(window.ResizeObserver){
-    window.unitChartResizeObserver=new ResizeObserver(()=>requestAnimationFrame(syncUnitChartHeight));
+    window.unitChartResizeObserver=new ResizeObserver(scheduleUnitChartHeight);
     window.unitChartResizeObserver.observe(directorPanel);
-    const tableBody=document.getElementById('tbody');
-    if(tableBody)window.unitChartResizeObserver.observe(tableBody);
   }
-  window.removeEventListener('resize',window.syncUnitChartHeightHandler||(()=>{}));
-  window.syncUnitChartHeightHandler=syncUnitChartHeight;
-  window.addEventListener('resize',syncUnitChartHeight);
+  // Detecta cambios de filas al desplegar/contraer gerentes, incluso si el
+  // alto del contenedor no dispara ResizeObserver por estilos intermedios.
+  if(window.unitChartMutationObserver)window.unitChartMutationObserver.disconnect();
+  const directorBody=document.getElementById('tbody');
+  if(directorBody){
+    window.unitChartMutationObserver=new MutationObserver(scheduleUnitChartHeight);
+    window.unitChartMutationObserver.observe(directorBody,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  }
+  if(window.syncUnitChartHeightHandler)window.removeEventListener('resize',window.syncUnitChartHeightHandler);
+  window.syncUnitChartHeightHandler=scheduleUnitChartHeight;
+  window.addEventListener('resize',scheduleUnitChartHeight);
 }
 
 const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
