@@ -319,6 +319,13 @@
   .dash-kpi-label{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#718090;font-weight:800}
   .dash-kpi-value{font-size:30px;font-weight:850;color:var(--navy);margin-top:8px;line-height:1.1}
   .dash-kpi-sub{font-size:12px;color:#8996a3;margin-top:6px}
+  .dash-kpi-top5-title{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#718090;font-weight:800;margin-top:18px;padding-top:13px;border-top:1px solid #e3e9ee}
+  .dash-kpi-top5{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .dash-kpi-top5-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#31506a}
+  .dash-kpi-top5-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .dash-kpi-top5-value{font-weight:800;color:var(--navy);white-space:nowrap}
+  .dash-kpi-top5-empty{font-size:12px;color:#8996a3}
+
   .dash-section{background:#fff;border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(16,43,67,.07);margin-bottom:20px}
   .dash-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
   .dash-section-title h3{margin:0;font-size:18px}
@@ -1542,8 +1549,8 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <div id="dashboardContent" style="display:none">
           <div class="dash-total">
             <div class="dash-kpi"><div class="dash-kpi-label">Clientes</div><div id="dashTotalClientes" class="dash-kpi-value">—</div><div class="dash-kpi-sub">Clientes registrados</div></div>
-            <div class="dash-kpi"><div class="dash-kpi-label">Forecast</div><div id="dashTotalForecast" class="dash-kpi-value">—</div><div class="dash-kpi-sub">Forecast vigente</div><div id="dashForecastTypeBreakdown"></div></div>
-            <div class="dash-kpi"><div class="dash-kpi-label">Forecast ponderado</div><div id="dashTotalPonderado" class="dash-kpi-value">—</div><div class="dash-kpi-sub">Considerando probabilidad</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Forecast</div><div id="dashTotalForecast" class="dash-kpi-value">—</div><div id="dashTotalPonderadoSub" class="dash-kpi-sub" style="font-weight:700;color:#315f83">Ponderado: —</div><div id="dashForecastTypeBreakdown"></div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Cerrado ganado</div><div id="dashTotalCerradoGanado" class="dash-kpi-value">—</div><div id="dashTotalCerradoGanadoSub" class="dash-kpi-sub">— clientes</div><div class="dash-kpi-top5-title">TOP 5 CLIENTES POR INVERSIÓN</div><div id="dashTop5CerradoGanado" class="dash-kpi-top5"></div></div>
           </div>
           <div class="dash-view-switch">
             <span class="dash-view-switch-label">Ver información por</span>
@@ -2139,10 +2146,41 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       const totalClientes = visible.length;
       const totalForecast = sumNumbers(visible,'forecast');
       const totalPonderado = sumNumbers(visible,'forecastPonderado');
+
+      // Normaliza el estatus para identificar de forma consistente los cierres ganados.
+      const normalizeKpiStatus = value => {
+        const raw = String(value || '').trim().toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[–—_|]+/g, ' ')
+          .replace(/[-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (['cerrado ganado', 'cerrado ganada', 'ganado', 'ganada', 'closed won'].includes(raw)) return 'cerrado ganado';
+        return raw;
+      };
+      const closedWonClients = visible.filter(c =>
+        normalizeKpiStatus(getClienteField(c, 'estado', 'estadoLead', 'estado_lead', 'estatus')) === 'cerrado ganado'
+      );
+      const closedWonForecast = sumNumbers(closedWonClients, 'forecast');
+
       document.getElementById('dashTotalClientes').textContent = totalClientes.toLocaleString('es-MX');
       document.getElementById('dashTotalForecast').textContent = formatForecast(totalForecast);
+      document.getElementById('dashTotalPonderadoSub').textContent = `Ponderado: ${formatForecast(totalPonderado)}`;
       document.getElementById('dashForecastTypeBreakdown').innerHTML = renderForecastByClientType(visible);
-      document.getElementById('dashTotalPonderado').textContent = formatForecast(totalPonderado);
+      document.getElementById('dashTotalCerradoGanado').textContent = formatForecast(closedWonForecast);
+      document.getElementById('dashTotalCerradoGanadoSub').textContent =
+        `${closedWonClients.length.toLocaleString('es-MX')} clientes cerrados ganados`;
+      const top5ClosedWon = [...closedWonClients]
+        .sort((a, b) => (Number(b.forecast) || 0) - (Number(a.forecast) || 0))
+        .slice(0, 5);
+      document.getElementById('dashTop5CerradoGanado').innerHTML = top5ClosedWon.length
+        ? top5ClosedWon.map((c, index) => `
+            <div class="dash-kpi-top5-row" title="${String(c.cliente || 'Cliente').replace(/"/g, '&quot;')}">
+              <span class="dash-kpi-top5-name">${index + 1}. ${c.cliente || 'Cliente'}</span>
+              <span class="dash-kpi-top5-value">${formatForecast(Number(c.forecast) || 0)}</span>
+            </div>
+          `).join('')
+        : '<div class="dash-kpi-top5-empty">Sin clientes cerrados ganados.</div>';
   
       const directionMode = document.getElementById('dashboardDireccionMode');
       const agencyMode = document.getElementById('dashboardAgenciaMode');
