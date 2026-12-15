@@ -3803,23 +3803,54 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   const GOOGLE_CALENDAR_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/google-calendar`;
 
   // Consulta el estado real de Google Calendar usando la sesión activa.
+  // Evita respuestas cacheadas y acepta la respuesta success:true de versiones
+  // de la Edge Function que todavía no incluyen el campo connected.
   async function getGoogleCalendarStatus() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     const session = data?.session;
-    if (!session?.access_token) throw new Error('Sesión no disponible.');
-    const response = await fetch(`${GOOGLE_CALENDAR_FUNCTION_URL}?action=status`, {
+    if (!session?.access_token) throw new Error('Sesión de Supabase no disponible. Vuelve a iniciar sesión.');
+
+    const statusUrl = new URL(`${GOOGLE_CALENDAR_FUNCTION_URL}`);
+    statusUrl.searchParams.set('action', 'status');
+    statusUrl.searchParams.set('_ts', String(Date.now()));
+
+    const response = await fetch(statusUrl.toString(), {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         Authorization: `Bearer ${session.access_token}`,
-        apikey: SUPABASE_PUBLISHABLE_KEY
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        'Cache-Control': 'no-cache'
       }
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || typeof result.connected !== 'boolean') {
-      throw new Error(result.message || 'No se pudo verificar la conexión.');
+
+    const raw = await response.text();
+    let result = {};
+    try { result = raw ? JSON.parse(raw) : {}; }
+    catch (_) {
+      throw new Error(`La función de Google Calendar no devolvió JSON (HTTP ${response.status}). Respuesta: ${raw.slice(0, 220)}`);
     }
-    return { connected: result.connected, email: result.email || session.user?.email || '' };
+
+    if (!response.ok) {
+      const detail = result.message || result.error || result.details || result.hint || `HTTP ${response.status}`;
+      throw new Error(`No se pudo consultar Google Calendar: ${detail}`);
+    }
+
+    // Algunas versiones del endpoint responden success:true sin connected.
+    // Solo se considera conectado si no existe un connected:false explícito.
+    const connected = result.connected === true ||
+      (typeof result.connected === 'undefined' && result.success === true);
+
+    if (typeof result.connected !== 'boolean' && typeof result.success !== 'boolean') {
+      throw new Error(result.message || result.error || 'La respuesta de estado no contiene connected ni success.');
+    }
+
+    return {
+      connected,
+      email: result.email || session.user?.email || '',
+      message: result.message || ''
+    };
   }
 
   function paintGoogleCalendarStatus(connected, email = '') {
@@ -3877,14 +3908,14 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       if (sidebarButton && sidebarText) {
         sidebarButton.dataset.connected = 'error';
         sidebarText.textContent = 'Reconectar Google Calendar';
-        sidebarButton.title = 'No se pudo validar la autorización. Haz clic para volver a autorizar.';
+        sidebarButton.title = error?.message || 'No se pudo validar la conexión con Google Calendar.';
         sidebarButton.disabled = false;
       }
       if (editButton && editStatus) {
         editButton.dataset.connected = 'error';
         editButton.textContent = '↻ Reconectar Google Calendar';
         editButton.disabled = false;
-        editStatus.textContent = 'No se pudo validar la conexión. Puedes volver a autorizar.';
+        editStatus.textContent = error?.message || 'No se pudo validar la conexión con Google Calendar.';
         editStatus.className = 'cliente-calendar-connect-status error';
       }
       return false;
@@ -3946,6 +3977,16 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       await refreshGoogleCalendarStatus();
     }
   }
+
+  // Al volver de la pestaña de autorización, vuelve a consultar el estado.
+  window.addEventListener('focus', () => {
+    if (supabaseClient?.auth) refreshGoogleCalendarStatus();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && supabaseClient?.auth) {
+      refreshGoogleCalendarStatus();
+    }
+  });
 
   document.getElementById('sidebarGoogleCalendarBtn').addEventListener('click', async () => {
     if (document.getElementById('sidebarGoogleCalendarBtn').dataset.connected === 'true') return;
