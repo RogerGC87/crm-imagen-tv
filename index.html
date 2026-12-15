@@ -1677,7 +1677,8 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     if (includeDirection && !isMasterEmail(email) && USER_DIRECTIONS[email]) {
       url.searchParams.set('Direccion', USER_DIRECTIONS[email]);
     }
-    if (cliente) url.searchParams.set('Cliente', cliente);
+    // Fillout Record Picker requiere el page ID de Notion sin guiones.
+    if (cliente) url.searchParams.set('Cliente', String(cliente).replace(/-/g, '').trim());
     return url.toString();
   }
 
