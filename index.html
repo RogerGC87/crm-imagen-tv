@@ -3726,6 +3726,16 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   document.getElementById('clienteFollowupBtn').addEventListener('click', async () => {
     if (!clienteSeleccionado?.cliente) return;
 
+    // Fillout necesita el ID de página de Notion del registro, no su nombre.
+    const clientePageId = String(getClienteField(
+      clienteSeleccionado, 'id', 'notion_page_id', 'notionPageId', 'pageId'
+    ) || '').trim();
+
+    if (!clientePageId) {
+      alert('No se encontró el ID de Notion del cliente seleccionado. No se abrirá el formulario.');
+      return;
+    }
+
     const newTab = window.open('about:blank', '_blank');
     if (!newTab) {
       console.warn('El navegador bloqueó la apertura de una nueva pestaña.');
@@ -3741,7 +3751,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         'https://forms.fillout.com/t/n17f6KbKDVus',
         data?.user,
         true,
-        clienteSeleccionado.cliente
+        clientePageId
       );
       newTab.location.replace(targetUrl);
     } catch (error) {
