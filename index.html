@@ -817,6 +817,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   @media(max-width:720px){.descarga-frame-wrap{min-height:calc(100vh - 125px);border-radius:10px}.descarga-dashboard-frame{height:calc(100vh - 130px);min-height:1250px}}
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 // Navegación lateral del nuevo shell visual
 (function(){
@@ -1260,6 +1261,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
           <div class="view-actions">
             <a class="view-action-btn orange" href="https://forms.fillout.com/t/hSpAXq69fLus" data-form="alta"><span class="btn-icon">＋</span> Alta de cliente</a>
             <a class="view-action-btn primary" href="https://forms.fillout.com/t/n17f6KbKDVus" data-form="seguimiento" target="_blank" rel="noopener"><span class="btn-icon">＋</span> Registrar seguimiento</a>
+            <button type="button" class="view-action-btn" id="exportClientesBtn" title="Descargar la base de clientes visible según tus permisos y filtros"><span class="btn-icon">↓</span> Descargar Excel</button>
           </div>
           <div id="consultaStatus" class="consulta-status"></div>
         </div>
@@ -2939,6 +2941,104 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     consultaStatus.textContent = `${rows.length} cliente${rows.length === 1 ? '' : 's'}`;
   }
 
+  function getClientesExportRows() {
+    const q = (consultaSearch.value || '').trim().toLowerCase();
+    const dir = consultaDireccion.value;
+    const estado = consultaEstado.value;
+    return consultaClientes.filter(c => {
+      const haystack = `${c.cliente || ''} ${c.agencia || ''}`.toLowerCase();
+      return (!q || haystack.includes(q)) &&
+        (!dir || c.direccion === dir) &&
+        (!estado || c.estado === estado);
+    });
+  }
+
+  function exportValue(value) {
+    if (value === null || value === undefined) return '';
+    if (Array.isArray(value)) return value.map(exportValue).filter(v => v !== '').join('; ');
+    if (typeof value === 'object') {
+      if (value.name) return value.name;
+      if (value.title) return value.title;
+      if (value.plain_text) return value.plain_text;
+      if (value.start && value.end) return `${value.start} - ${value.end}`;
+      if (value.start) return value.start;
+      if (value.url) return value.url;
+      return JSON.stringify(value);
+    }
+    return value;
+  }
+
+  function exportColumnLabel(key) {
+    const labels = {
+      id: 'ID Notion', cliente: 'Cliente', agencia: 'Agencia',
+      direccion: 'Dirección Comercial', gerente: 'Gerente',
+      tipoCliente: 'Tipo Cliente', tipo_cliente: 'Tipo Cliente',
+      mail: 'Mail Contacto', mailCliente: 'Mail Contacto',
+      telefono: 'Teléfono Cliente', telefonoCliente: 'Teléfono Cliente',
+      puesto: 'Puesto', puestoCliente: 'Puesto',
+      forecast: 'Forecast', forecastPonderado: 'Forecast Ponderado',
+      estado: 'Estado Lead', origen: 'Origen', contacto: 'Contacto Cliente'
+    };
+    if (labels[key]) return labels[key];
+    return String(key).replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/^./, c => c.toUpperCase());
+  }
+
+  function exportClientesExcel() {
+    const rows = getClientesExportRows();
+    if (!rows.length) {
+      alert('No hay clientes para exportar con los filtros seleccionados.');
+      return;
+    }
+
+    const preferred = [
+      'cliente', 'agencia', 'direccion', 'gerente', 'tipoCliente', 'tipo_cliente',
+      'mail', 'mailCliente', 'telefono', 'telefonoCliente', 'puesto',
+      'puestoCliente', 'estado', 'forecast', 'forecastPonderado'
+    ];
+    const allKeys = [...new Set(rows.flatMap(row => Object.keys(row || {})))];
+    const keys = [
+      ...preferred.filter(key => allKeys.includes(key)),
+      ...allKeys.filter(key => !preferred.includes(key)).sort((a, b) => a.localeCompare(b, 'es'))
+    ];
+    const uniqueKeys = [...new Set(keys)];
+    const data = [
+      uniqueKeys.map(exportColumnLabel),
+      ...rows.map(row => uniqueKeys.map(key => exportValue(row?.[key])))
+    ];
+
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+
+    if (window.XLSX) {
+      const worksheet = XLSX.utils.aoa_to_sheet(data);
+      worksheet['!cols'] = uniqueKeys.map((key, i) => ({
+        wch: Math.min(38, Math.max(14, String(data[0][i] || key).length + 3))
+      }));
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Clientes');
+      XLSX.writeFile(workbook, `CRM_VENTAS_Clientes_${stamp}.xlsx`);
+      return;
+    }
+
+    const csv = '\uFEFF' + data.map(row => row.map(value => {
+      const text = String(value ?? '');
+      return `"${text.replace(/"/g, '""')}"`;
+    }).join(';')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `CRM_VENTAS_Clientes_${stamp}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('exportClientesBtn')?.addEventListener('click', exportClientesExcel);
+
   function formatCumpleanos(value) {
     if (value === null || value === undefined || value === '') return '';
     const text = String(value).trim();
@@ -3803,54 +3903,23 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   const GOOGLE_CALENDAR_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/google-calendar`;
 
   // Consulta el estado real de Google Calendar usando la sesión activa.
-  // Evita respuestas cacheadas y acepta la respuesta success:true de versiones
-  // de la Edge Function que todavía no incluyen el campo connected.
   async function getGoogleCalendarStatus() {
     const { data, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
     const session = data?.session;
-    if (!session?.access_token) throw new Error('Sesión de Supabase no disponible. Vuelve a iniciar sesión.');
-
-    const statusUrl = new URL(`${GOOGLE_CALENDAR_FUNCTION_URL}`);
-    statusUrl.searchParams.set('action', 'status');
-    statusUrl.searchParams.set('_ts', String(Date.now()));
-
-    const response = await fetch(statusUrl.toString(), {
+    if (!session?.access_token) throw new Error('Sesión no disponible.');
+    const response = await fetch(`${GOOGLE_CALENDAR_FUNCTION_URL}?action=status`, {
       method: 'GET',
-      cache: 'no-store',
       headers: {
         Authorization: `Bearer ${session.access_token}`,
-        apikey: SUPABASE_PUBLISHABLE_KEY,
-        'Cache-Control': 'no-cache'
+        apikey: SUPABASE_PUBLISHABLE_KEY
       }
     });
-
-    const raw = await response.text();
-    let result = {};
-    try { result = raw ? JSON.parse(raw) : {}; }
-    catch (_) {
-      throw new Error(`La función de Google Calendar no devolvió JSON (HTTP ${response.status}). Respuesta: ${raw.slice(0, 220)}`);
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || typeof result.connected !== 'boolean') {
+      throw new Error(result.message || 'No se pudo verificar la conexión.');
     }
-
-    if (!response.ok) {
-      const detail = result.message || result.error || result.details || result.hint || `HTTP ${response.status}`;
-      throw new Error(`No se pudo consultar Google Calendar: ${detail}`);
-    }
-
-    // Algunas versiones del endpoint responden success:true sin connected.
-    // Solo se considera conectado si no existe un connected:false explícito.
-    const connected = result.connected === true ||
-      (typeof result.connected === 'undefined' && result.success === true);
-
-    if (typeof result.connected !== 'boolean' && typeof result.success !== 'boolean') {
-      throw new Error(result.message || result.error || 'La respuesta de estado no contiene connected ni success.');
-    }
-
-    return {
-      connected,
-      email: result.email || session.user?.email || '',
-      message: result.message || ''
-    };
+    return { connected: result.connected, email: result.email || session.user?.email || '' };
   }
 
   function paintGoogleCalendarStatus(connected, email = '') {
@@ -3908,14 +3977,14 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       if (sidebarButton && sidebarText) {
         sidebarButton.dataset.connected = 'error';
         sidebarText.textContent = 'Reconectar Google Calendar';
-        sidebarButton.title = error?.message || 'No se pudo validar la conexión con Google Calendar.';
+        sidebarButton.title = 'No se pudo validar la autorización. Haz clic para volver a autorizar.';
         sidebarButton.disabled = false;
       }
       if (editButton && editStatus) {
         editButton.dataset.connected = 'error';
         editButton.textContent = '↻ Reconectar Google Calendar';
         editButton.disabled = false;
-        editStatus.textContent = error?.message || 'No se pudo validar la conexión con Google Calendar.';
+        editStatus.textContent = 'No se pudo validar la conexión. Puedes volver a autorizar.';
         editStatus.className = 'cliente-calendar-connect-status error';
       }
       return false;
@@ -3977,16 +4046,6 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       await refreshGoogleCalendarStatus();
     }
   }
-
-  // Al volver de la pestaña de autorización, vuelve a consultar el estado.
-  window.addEventListener('focus', () => {
-    if (supabaseClient?.auth) refreshGoogleCalendarStatus();
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && supabaseClient?.auth) {
-      refreshGoogleCalendarStatus();
-    }
-  });
 
   document.getElementById('sidebarGoogleCalendarBtn').addEventListener('click', async () => {
     if (document.getElementById('sidebarGoogleCalendarBtn').dataset.connected === 'true') return;
