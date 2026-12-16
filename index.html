@@ -307,6 +307,10 @@
   .dash-wrap{margin-top:8px}
   .dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:20px;flex-wrap:wrap}
   .dash-head h2{margin:3px 0 5px;font-size:30px}
+  .dash-head .management-heading{min-width:0}
+  .dash-head .management-eyebrow{font-size:14px;line-height:1.25;font-weight:800;letter-spacing:4px;color:#718090;margin:0 0 3px}
+  .dash-head h2.management-title{font-size:26px;line-height:1.12;font-weight:800;letter-spacing:-.7px;margin:0 0 7px;color:#17324d}
+  .dash-head .management-subtitle{font-style:normal;font-size:19px;line-height:1.35;margin:0;color:#718090;max-width:900px}
   .dash-head .desc{max-width:720px}
   .dash-filter{display:flex;align-items:center;gap:9px}
   .dash-filter label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#718090;font-weight:800}
@@ -319,12 +323,24 @@
   .dash-kpi-label{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#718090;font-weight:800}
   .dash-kpi-value{font-size:30px;font-weight:850;color:var(--navy);margin-top:8px;line-height:1.1}
   .dash-kpi-sub{font-size:12px;color:#8996a3;margin-top:6px}
-  .dash-kpi-top5-title{font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#718090;font-weight:800;margin-top:18px;padding-top:13px;border-top:1px solid #e3e9ee}
-  .dash-kpi-top5{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .dash-kpi-top5-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:#31506a}
+  .dash-kpi-close-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;min-height:88px}
+  .dash-kpi-close-main{min-width:0}
+  .dash-kpi-close-main #dashTotalCerradoGanado{font-size:clamp(25px,2.2vw,30px)!important;white-space:nowrap;letter-spacing:-.8px;line-height:1.05}
+  .dash-kpi-close-progress{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-height:68px;padding:4px 0 4px 22px;border-left:1px solid #e3e9ee}
+  .dash-kpi-close-progress .close-progress-label{font-size:10px;color:#718090;font-weight:800;text-transform:uppercase;letter-spacing:.8px}
+  .dash-kpi-close-progress strong{font-size:32px;line-height:1;color:#173b5b;font-weight:900}
+  .dash-kpi-close-progress small{font-size:11px;color:#8996a3;font-weight:500;margin-top:4px}
+  .dash-kpi-close-top5{min-width:0;margin-top:7px;padding-top:8px;border-top:1px solid #e3e9ee}
+  .dash-kpi-top5-title{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:#718090;font-weight:800;margin:0 0 7px;padding:0;border:0}
+  @media(max-width:720px){.dash-kpi-close-layout{grid-template-columns:1fr;gap:10px;min-height:0}.dash-kpi-close-progress{border-left:0;border-top:1px solid #e3e9ee;padding:12px 0 4px;min-height:0}.dash-kpi-close-progress strong{font-size:26px}}
+  .dash-kpi-top5{display:flex;flex-direction:column;gap:3px;margin-top:0}
+  .dash-kpi-top5-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;line-height:1.25;color:#31506a;min-height:15px}
   .dash-kpi-top5-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .dash-kpi-top5-value{font-weight:800;color:var(--navy);white-space:nowrap}
   .dash-kpi-top5-empty{font-size:12px;color:#8996a3}
+  .dash-kpi-prospects-list{margin-top:16px;padding-top:12px;border-top:1px solid #e3e9ee}
+  .dash-kpi-prospects .dash-kpi-top5-row{font-size:11px;line-height:1.25;min-height:16px}
+  @media(max-width:820px){.dash-kpi-prospects-list{margin-top:14px}}
 
   .dash-section{background:#fff;border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(16,43,67,.07);margin-bottom:20px}
   .dash-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
@@ -333,17 +349,32 @@
   .dir-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .dir-card{border:1px solid #e0e6eb;border-left:5px solid var(--group-color,#718090);border-radius:16px;padding:20px;background:linear-gradient(180deg,#fff 0%,#f9fbfc 100%);position:relative;overflow:hidden}
   .dir-card:before{content:"";position:absolute;right:-34px;top:-34px;width:100px;height:100px;border-radius:50%;background:var(--group-bg,#f1f4f6);opacity:.75}
+  .dir-name-centered{text-align:center;margin-bottom:15px}
+  .dir-kpi-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;text-align:center}
+  .dir-kpi-column{min-width:0;padding:0 5px}
+  .dir-kpi-column+.dir-kpi-column{border-left:1px solid #e8edf1}
+  .dir-kpi-heading{font-size:10px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#718090;margin-bottom:8px}
+  .dir-kpi-primary{font-size:25px;line-height:1.1;font-weight:850;color:var(--navy);white-space:nowrap}
+  .dir-kpi-caption{font-size:11px;color:#8794a1;margin-top:4px}
+  .dir-kpi-amount{font-size:17px;line-height:1.2;font-weight:850;color:var(--group-color,var(--blue));margin-top:7px;white-space:nowrap}
+  .dir-kpi-column:nth-child(2) .dir-kpi-amount{color:#2f855a}
+  .dir-kpi-column .dir-weighted{font-size:11px;line-height:1.45;margin-top:8px}
+  @media(max-width:520px){.dir-kpi-columns{gap:3px}.dir-kpi-column{padding:0 2px}.dir-kpi-primary{font-size:20px}.dir-kpi-amount{font-size:14px}.dir-kpi-heading{font-size:9px}}
   .dir-name{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--group-color,var(--navy));text-transform:uppercase;position:relative}
   .dir-clients{font-size:27px;font-weight:850;margin-top:12px;color:var(--navy);position:relative}
   .dir-caption{font-size:11px;color:#8794a1;margin-top:2px;position:relative}
-  .dir-forecast{font-size:20px;font-weight:850;color:var(--group-color,var(--blue));margin-top:14px;position:relative}
+  .dir-forecast-label{font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#718090;margin-top:14px;position:relative}
+  .dir-forecast{font-size:20px;font-weight:850;color:var(--group-color,var(--blue));margin-top:3px;position:relative}
   .dir-weighted{font-size:12px;color:#6e7e8d;margin-top:5px}
-  .dir-type-breakdown{position:relative;margin-top:15px;padding-top:11px;border-top:1px solid #e8edf1}
+  .dir-type-breakdown{position:relative;margin-top:18px;padding-top:11px;border-top:1px solid #e8edf1}
   .dash-kpi .dir-type-breakdown{margin-top:13px;padding-top:10px}
   .dash-kpi .dir-type-title{font-size:9px;letter-spacing:.8px;margin-bottom:5px}
   .dash-kpi .dir-type-row{font-size:11px;padding:3px 0;gap:8px}
   .dash-kpi .dir-type-row strong{font-size:11px}
   .dir-type-title{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#718090;margin-bottom:7px}
+  .dir-closed-won{position:relative;margin-top:16px;padding-top:12px;border-top:1px solid #e8edf1}
+  .dir-closed-won-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#526273;padding:4px 0}
+  .dir-closed-won-row strong{font-size:14px;font-weight:850;color:#2f855a;white-space:nowrap}
   .dir-type-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;font-size:12px;color:#526579}
   .dir-type-row span:first-child{min-width:0;overflow-wrap:anywhere}
   .dir-type-row strong{white-space:nowrap;color:#173b5b;font-weight:800}
@@ -816,6 +847,11 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   .descarga-dashboard-frame{display:block;width:100%;height:calc(100vh - 155px);min-height:1050px;border:0;background:#f3f6fa}
   @media(max-width:720px){.descarga-frame-wrap{min-height:calc(100vh - 125px);border-radius:10px}.descarga-dashboard-frame{height:calc(100vh - 130px);min-height:1250px}}
 
+@media(max-width:700px){
+  .dash-head .management-eyebrow{font-size:11px;letter-spacing:3px}
+  .dash-head h2.management-title{font-size:26px}
+  .dash-head .management-subtitle{font-size:16px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -1532,10 +1568,9 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       </div>
       <div class="dash-wrap">
         <div class="dash-head">
-          <div>
-            <div class="eyebrow">Dirección General Comercial</div>
-            <h2>Dashboard comercial</h2>
-            <p class="desc">Resumen ejecutivo de clientes, Forecast y gestión por Dirección Comercial.</p>
+          <div class="management-heading">
+            <div class="management-eyebrow">DIRECCIÓN COMERCIAL TV</div>
+            <h2 class="management-title">CENTRO DE GESTIÓN COMERCIAL</h2>
           </div>
           <div class="dash-filter" id="dashboardFilterWrap" style="display:none">
             <label for="dashboardDireccion">Dirección</label>
@@ -1550,9 +1585,9 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
 
         <div id="dashboardContent" style="display:none">
           <div class="dash-total">
-            <div class="dash-kpi"><div class="dash-kpi-label">Clientes</div><div id="dashTotalClientes" class="dash-kpi-value">—</div><div class="dash-kpi-sub">Clientes registrados</div></div>
+            <div class="dash-kpi dash-kpi-prospects"><div class="dash-kpi-label">Clientes</div><div id="dashTotalClientes" class="dash-kpi-value">—</div><div class="dash-kpi-sub">Clientes registrados</div><div class="dash-kpi-prospects-list"><div class="dash-kpi-top5-title">TOP 10 PROSPECTOS</div><div id="dashTop10Prospectos" class="dash-kpi-top5"></div></div></div>
             <div class="dash-kpi"><div class="dash-kpi-label">Forecast</div><div id="dashTotalForecast" class="dash-kpi-value">—</div><div id="dashTotalPonderadoSub" class="dash-kpi-sub" style="font-weight:700;color:#315f83">Ponderado: —</div><div id="dashForecastTypeBreakdown"></div></div>
-            <div class="dash-kpi"><div class="dash-kpi-label">Cerrado ganado</div><div id="dashTotalCerradoGanado" class="dash-kpi-value">—</div><div id="dashTotalCerradoGanadoSub" class="dash-kpi-sub">— clientes</div><div class="dash-kpi-top5-title">TOP 5 CLIENTES POR INVERSIÓN</div><div id="dashTop5CerradoGanado" class="dash-kpi-top5"></div></div>
+            <div class="dash-kpi"><div class="dash-kpi-close-layout"><div class="dash-kpi-close-main"><div class="dash-kpi-label">CIERRES</div><div id="dashTotalCerradoGanado" class="dash-kpi-value">—</div><div id="dashTotalCerradoGanadoSub" class="dash-kpi-sub">— clientes</div></div><div class="dash-kpi-close-progress"><span class="close-progress-label">Avance</span><strong id="dashClosedWonAmountProgress">—</strong><small><span id="dashClosedWonClientProgress">—</span> de clientes cerrados</small></div></div><div class="dash-kpi-close-top5"><div class="dash-kpi-top5-title">TOP 10 CLIENTES</div><div id="dashTop5CerradoGanado" class="dash-kpi-top5"></div></div></div>
           </div>
           <div class="dash-view-switch">
             <span class="dash-view-switch-label">Ver información por</span>
@@ -2172,17 +2207,40 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       document.getElementById('dashTotalCerradoGanado').textContent = formatForecast(closedWonForecast);
       document.getElementById('dashTotalCerradoGanadoSub').textContent =
         `${closedWonClients.length.toLocaleString('es-MX')} clientes cerrados ganados`;
-      const top5ClosedWon = [...closedWonClients]
+      document.getElementById('dashClosedWonClientProgress').textContent =
+        `${totalClientes ? Math.round((closedWonClients.length / totalClientes) * 100) : 0}%`;
+      document.getElementById('dashClosedWonAmountProgress').textContent =
+        `${totalForecast ? Math.round((closedWonForecast / totalForecast) * 100) : 0}%`;
+      const top10ClosedWon = [...closedWonClients]
         .sort((a, b) => (Number(b.forecast) || 0) - (Number(a.forecast) || 0))
-        .slice(0, 5);
-      document.getElementById('dashTop5CerradoGanado').innerHTML = top5ClosedWon.length
-        ? top5ClosedWon.map((c, index) => `
+        .slice(0, 10);
+      document.getElementById('dashTop5CerradoGanado').innerHTML = top10ClosedWon.length
+        ? top10ClosedWon.map((c, index) => `
             <div class="dash-kpi-top5-row" title="${String(c.cliente || 'Cliente').replace(/"/g, '&quot;')}">
               <span class="dash-kpi-top5-name">${index + 1}. ${c.cliente || 'Cliente'}</span>
               <span class="dash-kpi-top5-value">${formatForecast(Number(c.forecast) || 0)}</span>
             </div>
           `).join('')
         : '<div class="dash-kpi-top5-empty">Sin clientes cerrados ganados.</div>';
+
+      // Top 10 prospectos: oportunidades abiertas con Forecast positivo.
+      // Se excluye cualquier estatus que ya represente un cierre.
+      const openProspects = visible.filter(c => {
+        const status = normalizeKpiStatus(getClienteField(c, 'estado', 'estadoLead', 'estado_lead', 'estatus'));
+        const isClosed = status.includes('cerrad') || status.includes('ganad') || status.includes('perdid') || status.includes('completad');
+        return !isClosed && (Number(c.forecast) || 0) > 0;
+      });
+      const top10Prospects = [...openProspects]
+        .sort((a, b) => (Number(b.forecast) || 0) - (Number(a.forecast) || 0))
+        .slice(0, 10);
+      document.getElementById('dashTop10Prospectos').innerHTML = top10Prospects.length
+        ? top10Prospects.map((c, index) => `
+            <div class="dash-kpi-top5-row" title="${escapeHtml(c.cliente || 'Cliente')}">
+              <span class="dash-kpi-top5-name">${index + 1}. ${escapeHtml(c.cliente || 'Cliente')}</span>
+              <span class="dash-kpi-top5-value">${formatForecast(Number(c.forecast) || 0)}</span>
+            </div>
+          `).join('')
+        : '<div class="dash-kpi-top5-empty">Sin prospectos con Forecast.</div>';
   
       const directionMode = document.getElementById('dashboardDireccionMode');
       const agencyMode = document.getElementById('dashboardAgenciaMode');
@@ -2289,6 +2347,20 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       }
     }
   
+    function getClosedWonSummary(items){
+      const normalizeStatus = value => String(value ?? '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[–—_|-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const won = items.filter(client =>
+        normalizeStatus(getClienteField(client, 'estado', 'estadoLead', 'estado_lead', 'estatus')) === 'cerrado ganado'
+      );
+      return { clientes: won.length, monto: sumNumbers(won, 'forecast') };
+    }
+
     function renderDashboardByDirection(visible, selected){
       let groups;
       if (selected) {
@@ -2333,11 +2405,29 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   
       document.getElementById('dashboardDirections').innerHTML = groups.map(g => `
         <div class="dir-card" style="${getDashboardGroupStyle(g.label, selected)}">
-          <div class="dir-name">${g.label}</div>
-          <div class="dir-clients">${g.clientes.toLocaleString('es-MX')}</div>
-          <div class="dir-caption">clientes</div>
-          <div class="dir-forecast">${formatForecast(g.forecast)}</div>
-          <div class="dir-weighted">Ponderado: ${formatForecast(g.ponderado)}</div>
+          <div class="dir-name dir-name-centered">${g.label}</div>
+          <div class="dir-kpi-columns">
+            <div class="dir-kpi-column">
+              <div class="dir-kpi-heading">Forecast</div>
+              <div class="dir-kpi-primary">${g.clientes.toLocaleString('es-MX')}</div>
+              <div class="dir-kpi-caption">Clientes</div>
+              <div class="dir-kpi-amount">${formatForecast(g.forecast)}</div>
+              <div class="dir-weighted">Ponderado<br>${formatForecast(g.ponderado)}</div>
+            </div>
+            <div class="dir-kpi-column">
+              <div class="dir-kpi-heading">Cerrado</div>
+              <div class="dir-kpi-primary">${getClosedWonSummary(g.items).clientes.toLocaleString('es-MX')}</div>
+              <div class="dir-kpi-caption">Clientes</div>
+              <div class="dir-kpi-amount">${formatForecast(getClosedWonSummary(g.items).monto)}</div>
+            </div>
+            <div class="dir-kpi-column">
+              <div class="dir-kpi-heading">Avance</div>
+              <div class="dir-kpi-primary">${g.clientes ? Math.round((getClosedWonSummary(g.items).clientes / g.clientes) * 100) : 0}%</div>
+              <div class="dir-kpi-caption">Clientes</div>
+              <div class="dir-kpi-amount">${g.forecast ? Math.round((getClosedWonSummary(g.items).monto / g.forecast) * 100) : 0}%</div>
+              <div class="dir-kpi-caption">Inversión</div>
+            </div>
+          </div>
           ${renderForecastByClientType(g.items)}
         </div>`).join('') || '<div class="dash-empty">No hay información para esta dirección.</div>';
   
