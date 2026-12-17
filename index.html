@@ -2040,6 +2040,8 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   const CONTACTOS_FUNCTION_URL = SUPABASE_URL + '/functions/v1/notion-contactos';
   // Endpoint de lectura protegida para consumos históricos (debe estar desplegado en Supabase).
   const CONSUMOS_FUNCTION_URL = SUPABASE_URL + '/functions/v1/consumos-consultar';
+  // Fuente oficial de Descarga 2026: se usa exclusivamente para actualizar Nacional en la ficha.
+  const DESCARGA_FUNCTION_URL = SUPABASE_URL + '/functions/v1/dashboard-descarga';
   const CLIENT_LOGOS_BUCKET = 'logos-clientes';
 
   const consultaSearch = document.getElementById('consultaSearch');
@@ -3184,55 +3186,103 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     }).format(n / 1000000) + ' M';
   }
 
+  function normalizeClientKey(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  }
+
   async function cargarConsumosHistoricos(cliente) {
     const pageId = String(getClienteField(cliente, 'id', 'notion_page_id', 'notionPageId', 'pageId') || '').trim();
+    const clientName = String(getClienteField(cliente, 'cliente', 'Cliente', 'nombre', 'Nombre') || '').trim();
     if (!pageId) throw new Error('La ficha no contiene el identificador de página de Notion.');
+    if (!clientName) throw new Error('La ficha no contiene el nombre del cliente para consultar Descarga.');
+
     const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError || !sessionData.session) throw new Error('Sesión no disponible.');
-    const response = await fetch(`${CONSUMOS_FUNCTION_URL}?notion_page_id=${encodeURIComponent(pageId)}`, {
-      method:'GET', headers:{Authorization:`Bearer ${sessionData.session.access_token}`, apikey:SUPABASE_PUBLISHABLE_KEY}
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'No fue posible consultar consumos.');
-    const rows = Array.isArray(data.registros) ? data.registros : (Array.isArray(data.consumos) ? data.consumos : []);
+    const headers = {Authorization:`Bearer ${sessionData.session.access_token}`, apikey:SUPABASE_PUBLISHABLE_KEY};
+
+    // Se conserva el histórico de consumos para 2025, Local/Digital 2026 y eventos.
+    // El único dato que se sustituye con Descarga es Nacional 2026.
+    // El histórico debe poder mostrarse aunque Descarga no tenga datos 2026
+    // para este cliente o el servicio de Descarga no esté disponible.
+    const historicalResponse = await fetch(`${CONSUMOS_FUNCTION_URL}?notion_page_id=${encodeURIComponent(pageId)}`, {method:'GET', headers});
+    const historicalData = await historicalResponse.json();
+    if (!historicalResponse.ok) throw new Error(historicalData.error || 'No fue posible consultar consumos históricos.');
+
+    let descargaPayload = {};
+    try {
+      const descargaResponse = await fetch(DESCARGA_FUNCTION_URL, {method:'GET', headers});
+      if (descargaResponse.ok) descargaPayload = await descargaResponse.json();
+    } catch (error) {
+      console.warn('Descarga 2026 no disponible; se mostrarán los consumos históricos.', error);
+    }
+
+    const rows = Array.isArray(historicalData.registros) ? historicalData.registros : (Array.isArray(historicalData.consumos) ? historicalData.consumos : []);
     const latestByYearConcept = new Map();
     for (const row of rows) {
       const key = `${row.anio}|${row.concepto}`;
       const current = latestByYearConcept.get(key);
       if (!current || String(row.corte) > String(current.corte)) latestByYearConcept.set(key, row);
     }
-    // El consumo anual se compone exclusivamente de Nacional + Local + Digital.
-    // Los eventos especiales son un desglose informativo de inversión ya incluida
-    // en esos rubros; nunca deben volver a sumarse al total anual.
+
+    const descargaData = descargaPayload.data || descargaPayload;
+    const monthlyDetail = Array.isArray(descargaData.monthlyDetail) ? descargaData.monthlyDetail : [];
+    const clientKey = normalizeClientKey(clientName);
+    const nacionalRows = monthlyDetail.filter(row =>
+      (normalizeClientKey(row.Cliente) === clientKey ||
+       normalizeClientKey(row.Anunciante) === clientKey) &&
+      normalizeClientKey(row['Unidad de negocio']) === 'NACIONAL'
+    );
+    const hayNacionalEnDescarga = nacionalRows.length > 0;
+    const consumoNacionalDescarga2026 = nacionalRows.reduce((sum,row) => sum + Number(row.real2026 || 0), 0);
+
     const baseConcepts = ['Nacional','Local','Digital'];
-    const totals = {2025:0, 2026:0};
+    const historicTotals = {2025:0, 2026:0};
+    const historicByConcept = {};
+    for (const name of baseConcepts) {
+      historicByConcept[name] = {2025:0,2026:0};
+    }
     for (const row of latestByYearConcept.values()) {
-      const isBaseConcept = baseConcepts.some(name =>
-        String(row.concepto || '').trim().toLowerCase() === name.toLowerCase()
-      );
-      if (isBaseConcept && totals[row.anio] !== undefined) {
-        totals[row.anio] += Number(row.importe_mxn || 0);
+      const concept = baseConcepts.find(name => String(row.concepto || '').trim().toLowerCase() === name.toLowerCase());
+      const year = Number(row.anio);
+      if (concept && (year === 2025 || year === 2026)) {
+        historicByConcept[concept][year] += Number(row.importe_mxn || 0);
       }
     }
+    for (const name of baseConcepts) {
+      historicTotals[2025] += historicByConcept[name][2025];
+      historicTotals[2026] += historicByConcept[name][2026];
+    }
+
+    // Si Descarga tiene Nacional 2026, se actualiza ese componente y se
+    // conserva Local + Digital del histórico. Si no hay coincidencia, se
+    // muestra el histórico completo (incluido 2025) sin ocultar la ficha.
+    const consumoNacional2026 = hayNacionalEnDescarga
+      ? consumoNacionalDescarga2026
+      : historicByConcept.Nacional[2026];
+    const totals = {
+      2025: historicTotals[2025],
+      2026: hayNacionalEnDescarga
+        ? consumoNacional2026 + historicByConcept.Local[2026] + historicByConcept.Digital[2026]
+        : historicTotals[2026]
+    };
     const diff = totals[2026] - totals[2025];
     const variation = totals[2025] ? (diff / totals[2025]) * 100 : null;
+
     const kpis = document.getElementById('consumoKpis');
     if (kpis) kpis.innerHTML = [
       ['Consumo 2025',totals[2025]],['Consumo 2026',totals[2026]],['Diferencia',diff],['Variación',variation]
     ].map(([label,value]) => `<div class="consumo-kpi"><div class="consumo-kpi-label">${label}</div><div class="consumo-kpi-value${label==='Diferencia'?(diff>=0?' positive':' negative'):''}">${label==='Variación'?(value===null?'—':`${value.toLocaleString('es-MX',{maximumFractionDigits:1})}%`):formatCurrencyFull(value)}</div></div>`).join('');
+
     const detailRows = baseConcepts.map(name => {
-      const vals = [2025,2026].map(year => [...latestByYearConcept.values()].filter(r => Number(r.anio)===year && String(r.concepto||'').toLowerCase()===name.toLowerCase()).reduce((sum,r)=>sum+Number(r.importe_mxn||0),0));
-      const pct = vals[0] ? ((vals[1]-vals[0])/vals[0])*100 : null;
-      return {name,a:vals[0],b:vals[1],pct};
+      const value2025 = historicByConcept[name][2025];
+      const value2026 = name === 'Nacional' ? consumoNacional2026 : historicByConcept[name][2026];
+      const pct = value2025 ? ((value2026-value2025)/value2025)*100 : null;
+      return {name,a:value2025,b:value2026,pct};
     });
     const detail = document.getElementById('consumoDetalle');
     if(detail) detail.innerHTML = `<table class="consumos-data-table"><thead><tr><th>Concepto</th><th>2025</th><th>2026</th><th>Var. %</th></tr></thead><tbody>${detailRows.map(r=>`<tr><td>${r.name}</td><td>${formatCurrencyFull(r.a)}</td><td>${formatCurrencyFull(r.b)}</td><td class="${r.pct===null?'':r.pct<0?'negative':'positive'}">${r.pct===null?'—':`${r.pct.toFixed(1)}%`}</td></tr>`).join('')}<tr class="total-row"><td>Total</td><td>${formatCurrencyFull(totals[2025])}</td><td>${formatCurrencyFull(totals[2026])}</td><td>${variation===null?'—':`${variation.toFixed(1)}%`}</td></tr></tbody></table>`;
-    const eventConcepts = ['Golden Globes','Grammys','MLB','LMB','Leagues Cup'];
-    const events = eventConcepts.map(name => {
-      const rowsForEvent = [...latestByYearConcept.values()].filter(r => String(r.concepto||'').toLowerCase() === name.toLowerCase());
-      const amount = rowsForEvent.reduce((sum,r)=>sum+Number(r.importe_mxn||0),0);
-      return {name,amount,show:amount>0};
-    }).filter(e=>e.show);
+
+    // Eventos especiales se dejan exactamente como estaban: proceden del histórico.
     const eventBox = document.getElementById('consumoEventos');
     if (eventBox) {
       const eventRows = [];
@@ -3246,7 +3296,6 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       if (lcVals[0] || lcVals[1]) eventRows.push({name:'Leagues Cup',a:lcVals[0],b:lcVals[1]});
       eventBox.innerHTML = eventRows.length ? `<table class="consumos-data-table consumos-event-table"><thead><tr><th>Evento</th><th>2025</th><th>2026</th></tr></thead><tbody>${eventRows.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${formatCurrencyFull(r.a)}</td><td>${formatCurrencyFull(r.b)}</td></tr>`).join('')}<tr class="total-row"><td>Total eventos</td><td>${formatCurrencyFull(eventRows.reduce((s,r)=>s+r.a,0))}</td><td>${formatCurrencyFull(eventRows.reduce((s,r)=>s+r.b,0))}</td></tr></tbody></table>` : '<div class="consumos-event-empty">Sin consumo registrado en eventos especiales.</div>';
     }
-    // La fecha de corte es un dato técnico y no se muestra en la pantalla comercial.
     const note = document.getElementById('consumoCorteNota');
     if (note) note.style.display = 'none';
   }
