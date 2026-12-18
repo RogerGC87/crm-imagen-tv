@@ -6,7 +6,15 @@
 :root{--orange:#f15a24;--navy:#172945;--ink:#203047;--muted:#718096;--bg:#f3f6fa;--line:#e7edf3;--green:#15966b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
 main{max-width:1440px;margin:auto;padding:34px 38px}.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:800;color:var(--orange);text-transform:uppercase}
-h1{font-size:34px;letter-spacing:-1px;margin:7px 0 4px;color:#172945}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+h1{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  font-size:26px;
+  line-height:1.12;
+  font-weight:800;
+  letter-spacing:-.7px;
+  margin:7px 0 4px;
+  color:#17324d
+}.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}.pill{border:1px solid var(--line);border-radius:30px;background:white;padding:10px 16px;font-weight:700;color:#53657d;font-size:12px}
 .pill.active{background:#fff1eb;border-color:#ffd0bd;color:#d94a16}
 .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 22px}.filters label{font-size:12px;color:var(--muted);font-weight:700}.filters select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;color:var(--ink);min-width:150px}
@@ -19,7 +27,7 @@ h1{font-size:34px;letter-spacing:-1px;margin:7px 0 4px;color:#172945}.sub{color:
 @media(max-width:850px){.monthly-charts{grid-template-columns:1fr}.monthly-chart-panel .chartbox{height:260px}}.split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.comparison-layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(260px,.75fr);gap:16px;align-items:start}.director-panel,.unit-panel{margin-top:17px}.unit-panel{display:flex;flex-direction:column;min-width:0}.unit-panel .chartbox{flex:1;min-height:250px}.unit-chartbox{height:auto;max-width:100%;margin:0}.weekly-panel{margin-top:16px}.legend{font-size:11px;color:var(--muted)}
 .note{font-size:11px;color:#7a8798;line-height:1.5;margin-top:15px}
 @media(max-width:1100px){.comparison-layout{grid-template-columns:1fr}.unit-panel .chartbox{height:260px;min-height:260px}}\n@media(max-width:900px){main{padding:24px 16px}.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}.kvalue{font-size:22px}h1{font-size:28px}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.kvalue{font-size:22px}h1{font-size:24px;line-height:1.12;letter-spacing:-.5px}}
 
 .multi-wrap{position:relative;display:inline-block;min-width:185px}
 .multi-button{width:100%;min-height:42px;text-align:left;padding:10px 34px 10px 14px;border:1px solid #dce4ee;border-radius:10px;background:#fff;color:#172943;font:inherit;cursor:pointer;position:relative}
@@ -187,6 +195,7 @@ async function loadAuthorizedDashboardData(){
 (async () => {
 
 const DATA = await loadAuthorizedDashboardData();
+if(!DATA || !Array.isArray(DATA.weeklyDetail) || !Array.isArray(DATA.monthlyDetail)) throw new Error('La función dashboard-descarga no devolvió weeklyDetail y monthlyDetail. Verifica que esté desplegada la versión basada en SEMANAL.csv y MENSUAL.csv.');
 const money = n => '$' + ((Number(n)||0)/1000000).toLocaleString('es-MX',{minimumFractionDigits:1,maximumFractionDigits:1});
 const pct = n => (n*100).toFixed(1)+'%';
 const dirSel=document.getElementById('director');
@@ -213,59 +222,22 @@ if(window.DESCARGA_ACCESS?.role==='team'){
 }
 let weeklyChart, unitChart;
 function currentISOWeek(){
- const now=new Date();
- if(now.getFullYear()>2026)return 53;
- if(now.getFullYear()<2026)return 0;
- const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
- d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
- const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));
- return Math.min(53,Math.ceil((((d-y0)/86400000)+1)/7));
+ // Corte operativo confirmado: semana 51 de 2026.
+ return 51;
 }
 function renderWeekly(){
- const selected=dirSel.value, units=selectedUnits();
- const cutoffWeek=currentISOWeek();
- document.getElementById('pageTitle').textContent=`DESCARGA 2026 | ACUMULADA A LA SEMANA ${cutoffWeek||'—'}`;
- document.getElementById('cutoffLabel').style.display='none';
+ const selected=dirSel.value, units=selectedUnits(), cutoffWeek=51;
+ document.getElementById('pageTitle').textContent=`DESCARGA 2026 | ACUMULADA A LA SEMANA ${cutoffWeek}`;
  const allDetail=(DATA.weeklyDetail||[]).filter(x=>Number(x.week)<=cutoffWeek);
  const detail=allDetail.filter(x=>units.includes(x['Unidad de negocio'])&&(selected==='Todos'||x.Director===selected));
- const hasNational=units.includes('Nacional');
- const weeklySource=DATA.weeklyByDirector||{};
- const weekNo=x=>Number(String(x.semana||'').replace(/\D/g,''));
- const seriesFor=dir=>weeklySource[dir]||weeklySource.Todos||[];
- const histValue=(dir,week,field)=>{
-   // weeklyByDirector ya contiene el histórico Nacional homologado.
-   // Nunca se deben restar Local/Digital de esa serie: hacerlo elimina importes válidos.
-   const nationalSeries = (dir==='Todos' && Array.isArray(DATA.weekly))
-     ? DATA.weekly
-     : seriesFor(dir);
-   const national = hasNational
-     ? Number((nationalSeries.find(x=>weekNo(x)===week)||{})[field]||0)
-     : 0;
-   // Si se seleccionan otras unidades, se agregan sus importes históricos desde weeklyDetail.
-   const otherUnits = allDetail
-     .filter(x=>Number(x.week)===week
-       && x['Unidad de negocio']!=='Nacional'
-       && units.includes(x['Unidad de negocio'])
-       && (dir==='Todos'||x.Director===dir))
-     .reduce((a,x)=>a+(Number(x[field])||0),0);
-   return national + otherUnits;
- };
- const actualByDir={};
- detail.forEach(x=>{
-   const d=x.Director||'Sin director';
-   if(!actualByDir[d])actualByDir[d]={Director:d,descarga2026:0};
-   actualByDir[d].descarga2026+=Number(x.real2026)||0;
- });
- const directorNames=Object.keys(actualByDir);
+ const sum=(arr,field)=>arr.reduce((a,x)=>a+(Number(x[field])||0),0);
+ const directorNames=[...new Set(detail.map(x=>x.Director||'Sin director'))];
  const rows=directorNames.map(d=>{
-   const weeks=[...new Set(allDetail.filter(x=>x.Director===d).map(x=>Number(x.week)))];
-   const descarga2025=weeks.reduce((a,w)=>a+histValue(d,w,'real2025'),0);
-   const presupuesto2026=weeks.reduce((a,w)=>a+histValue(d,w,'presupuesto2026'),0);
-   const descarga2026=actualByDir[d].descarga2026;
-   return {Director:d,descarga2025,presupuesto2026,descarga2026,variacion:descarga2026-descarga2025,cumplimiento:presupuesto2026?descarga2026/presupuesto2026:0};
+   const dr=detail.filter(x=>x.Director===d);
+   const descarga2025=sum(dr,'real2025'), presupuesto2026=sum(dr,'presupuesto2026'), descarga2026=sum(dr,'real2026');
+   return {Director:d,descarga2025,presupuesto2026,descarga2026,variacion:descarga2026-descarga2025, cumplimiento:presupuesto2026?descarga2026/presupuesto2026:0};
  });
- const allWeeks=[...new Set(allDetail.map(x=>Number(x.week)))].sort((a,b)=>a-b);
- const totals={a:rows.reduce((a,r)=>a+r.descarga2025,0),b:rows.reduce((a,r)=>a+r.presupuesto2026,0),c:rows.reduce((a,r)=>a+r.descarga2026,0)};
+ const totals={a:sum(detail,'real2025'),b:sum(detail,'presupuesto2026'),c:sum(detail,'real2026')};
  document.getElementById('k2025').textContent=money(totals.a);
  document.getElementById('kbudget').textContent=money(totals.b);
  document.getElementById('k2026').textContent=money(totals.c);
@@ -288,28 +260,19 @@ function renderWeekly(){
    const children=Object.values(mgr).sort((a,b)=>b.descarga2026-a.descarga2026).map(g=>{
      const gv=g.descarga2026-g.descarga2025,gva=g.descarga2026-g.presupuesto2026;
      const gpctAnterior=g.descarga2025?gv/g.descarga2025:0,gpctPpto=g.presupuesto2026?(g.descarga2026/g.presupuesto2026)-1:0;
-     return `<tr class="manager-row" data-parent="${r.Director}" ${isOpen?'':'hidden'}><td><span class="manager-label">↳ ${g.Gerente}</span></td><td>${hasNational?'—':money(g.descarga2025)}</td><td>${hasNational?'—':money(g.presupuesto2026)}</td><td>${money(g.descarga2026)}</td><td class="${gv>=0?'pos':'neg'}">${money(gv)}</td><td class="${gpctAnterior>=0?'pos':'neg'}">${pct(gpctAnterior)}</td><td class="${gva>=0?'pos':'neg'}">${money(gva)}</td><td class="${gpctPpto>=0?'pos':'neg'}">${pct(gpctPpto)}</td></tr>`;
+     return `<tr class="manager-row" data-parent="${r.Director}" ${isOpen?'':'hidden'}><td><span class="manager-label">↳ ${g.Gerente}</span></td><td>${money(g.descarga2025)}</td><td>${money(g.presupuesto2026)}</td><td>${money(g.descarga2026)}</td><td class="${gv>=0?'pos':'neg'}">${money(gv)}</td><td class="${gpctAnterior>=0?'pos':'neg'}">${pct(gpctAnterior)}</td><td class="${gva>=0?'pos':'neg'}">${money(gva)}</td><td class="${gpctPpto>=0?'pos':'neg'}">${pct(gpctPpto)}</td></tr>`;
    }).join('');
    return directorHtml+children;
  }).join('');
-  document.getElementById('tbody').innerHTML=tableRows+`<tr class="total"><td>TOTAL</td><td>${money(totals.a)}</td><td>${money(totals.b)}</td><td>${money(totals.c)}</td><td class="${totals.c-totals.a>=0?'pos':'neg'}">${money(totals.c-totals.a)}</td><td class="${totals.a?(totals.c-totals.a)>=0?'pos':'neg':'pos'}">${pct(totals.a?(totals.c-totals.a)/totals.a:0)}</td><td class="${totals.c-totals.b>=0?'pos':'neg'}">${money(totals.c-totals.b)}</td><td class="${totals.b?(totals.c-totals.b)>=0?'pos':'neg':'pos'}">${pct(totals.b?(totals.c/totals.b)-1:0)}</td></tr>`;
+ document.getElementById('tbody').innerHTML=tableRows+`<tr class="total"><td>TOTAL</td><td>${money(totals.a)}</td><td>${money(totals.b)}</td><td>${money(totals.c)}</td><td class="${totals.c-totals.a>=0?'pos':'neg'}">${money(totals.c-totals.a)}</td><td class="${totals.a?(totals.c-totals.a)>=0?'pos':'neg':'pos'}">${pct(totals.a?(totals.c-totals.a)/totals.a:0)}</td><td class="${totals.c-totals.b>=0?'pos':'neg'}">${money(totals.c-totals.b)}</td><td class="${totals.b?(totals.c-totals.b)>=0?'pos':'neg':'pos'}">${pct(totals.b?(totals.c/totals.b)-1:0)}</td></tr>`;
  document.querySelectorAll('.director-toggle').forEach(btn=>btn.addEventListener('click',()=>{
    const dir=btn.dataset.director;window.expandedDirectors=window.expandedDirectors||new Set();
    const nowOpen=!window.expandedDirectors.has(dir);if(nowOpen)window.expandedDirectors.add(dir);else window.expandedDirectors.delete(dir);
    btn.setAttribute('aria-expanded',String(nowOpen));document.querySelectorAll(`.manager-row[data-parent="${dir}"]`).forEach(tr=>tr.hidden=!nowOpen);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(typeof scheduleUnitChartHeight==='function')scheduleUnitChartHeight();
-     if(unitChart){unitChart.resize();unitChart.update('none');}
-   }));
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(typeof scheduleUnitChartHeight==='function')scheduleUnitChartHeight();if(unitChart){unitChart.resize();unitChart.update('none');}}));
  }));
- const weeklySeries=allWeeks.map(w=>({
-   semana:`Sem ${w}`,
-   real2025:histValue(selected,w,'real2025'),
-   // El presupuesto semanal se suma desde el detalle de la misma semana,
-   // evitando tomar importes precalculados/cargados en la serie histórica.
-   presupuesto2026:histValue(selected,w,'presupuesto2026'),
-   real2026:detail.filter(x=>Number(x.week)===w).reduce((a,x)=>a+(Number(x.real2026)||0),0)
- }));
+ const allWeeks=[...new Set(detail.map(x=>Number(x.week)))].filter(w=>w<=cutoffWeek).sort((a,b)=>a-b);
+ const weeklySeries=allWeeks.map(w=>{const wr=detail.filter(x=>Number(x.week)===w);return {semana:`Sem ${w}`,real2025:sum(wr,'real2025'),presupuesto2026:sum(wr,'presupuesto2026'),real2026:sum(wr,'real2026')};});
  if(weeklyChart)weeklyChart.destroy();
  weeklyChart=new Chart(document.getElementById('weeklyChart'),{type:'bar',data:{labels:weeklySeries.map(x=>x.semana),datasets:[
    {type:'bar',label:'Desc 2026',data:weeklySeries.map(x=>x.real2026),backgroundColor:'#286a9f',borderColor:'#286a9f',borderWidth:0,barPercentage:.82,categoryPercentage:.88,order:3},
@@ -317,60 +280,34 @@ function renderWeekly(){
    {type:'line',label:'Ppto 2026',data:weeklySeries.map(x=>x.presupuesto2026),borderColor:'#ef233c',backgroundColor:'#ef233c',borderDash:[6,5],fill:false,tension:.25,pointRadius:2.5,pointHoverRadius:5,borderWidth:2,order:1}
  ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': $'+(ctx.parsed.y/1000000).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' M'}}},scales:{x:{grid:{display:false},ticks:{maxRotation:55,minRotation:45,font:{size:10}}},y:{beginAtZero:true,grid:{color:'rgba(120,140,160,.12)'},ticks:{callback:v=>'$'+(v/1000000).toFixed(1)+' M'}}}}});
  if(unitChart)unitChart.destroy();
- const unitSums={};detail.forEach(x=>{const u=x['Unidad de negocio'];if(!unitSums[u])unitSums[u]={real2026:0,budget:0};unitSums[u].real2026+=Number(x.real2026)||0;});
- units.forEach(u=>{if(u==='Nacional'){unitSums[u]=unitSums[u]||{real2026:0,budget:0};unitSums[u].budget=allWeeks.reduce((a,w)=>a+histValue(selected,w,'presupuesto2026'),0);}else if(unitSums[u])unitSums[u].budget=detail.filter(x=>x['Unidad de negocio']===u).reduce((a,x)=>a+(Number(x.presupuesto2026)||0),0);});
+ const unitSums={};detail.forEach(x=>{const u=x['Unidad de negocio'];if(!unitSums[u])unitSums[u]={real2026:0,budget:0};unitSums[u].real2026+=Number(x.real2026)||0;unitSums[u].budget+=Number(x.presupuesto2026)||0;});
  const unitLabels=units.filter(u=>unitSums[u]);
  unitChart=new Chart(document.getElementById('unitChart'),{type:'bar',data:{labels:unitLabels,datasets:[{label:'Descarga 2026',data:unitLabels.map(u=>unitSums[u].real2026),backgroundColor:'#8aa5c4'},{label:'Presupuesto 2026',data:unitLabels.map(u=>unitSums[u].budget),backgroundColor:'#f15a24'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',align:'center',labels:{boxWidth:18,boxHeight:12,padding:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+money(ctx.parsed.y)}},},scales:{y:{beginAtZero:true,ticks:{callback:v=>'$'+(v/1000000).toFixed(0)+' M'}}}}});
-  const chartPanel=document.querySelector('.unit-panel');
-  const directorPanel=document.querySelector('.director-panel');
-  const unitChartBox=document.querySelector('.unit-panel .unit-chartbox');
-  const syncUnitChartHeight=()=>{
-    if(!chartPanel||!directorPanel||!unitChartBox)return;
-    if(window.matchMedia('(max-width:1100px)').matches){
-      chartPanel.style.height='';
-      unitChartBox.style.height='260px';
-    }else{
-      // Medir la tarjeta de directores con el grid alineado al inicio evita
-      // medir la altura estirada por la propia gráfica.
-      const panelHeight=Math.ceil(directorPanel.scrollHeight);
-      chartPanel.style.height=panelHeight+'px';
-      const panelStyle=getComputedStyle(chartPanel);
-      const head=chartPanel.querySelector('.panelhead');
-      const headHeight=head?head.getBoundingClientRect().height:0;
-      const available=panelHeight-parseFloat(panelStyle.paddingTop)-parseFloat(panelStyle.paddingBottom)-headHeight-16;
-      unitChartBox.style.height=Math.max(210,available)+'px';
-    }
-    if(unitChart){unitChart.resize();unitChart.update('none');}
-  };
-  const scheduleUnitChartHeight=()=>requestAnimationFrame(()=>requestAnimationFrame(syncUnitChartHeight));
-  scheduleUnitChartHeight();
-
-  if(window.unitChartResizeObserver)window.unitChartResizeObserver.disconnect();
-  if(window.ResizeObserver){
-    window.unitChartResizeObserver=new ResizeObserver(scheduleUnitChartHeight);
-    window.unitChartResizeObserver.observe(directorPanel);
-  }
-  // Detecta cambios de filas al desplegar/contraer gerentes, incluso si el
-  // alto del contenedor no dispara ResizeObserver por estilos intermedios.
-  if(window.unitChartMutationObserver)window.unitChartMutationObserver.disconnect();
-  const directorBody=document.getElementById('tbody');
-  if(directorBody){
-    window.unitChartMutationObserver=new MutationObserver(scheduleUnitChartHeight);
-    window.unitChartMutationObserver.observe(directorBody,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-  }
-  if(window.syncUnitChartHeightHandler)window.removeEventListener('resize',window.syncUnitChartHeightHandler);
-  window.syncUnitChartHeightHandler=scheduleUnitChartHeight;
-  window.addEventListener('resize',scheduleUnitChartHeight);
+ const chartPanel=document.querySelector('.unit-panel'),directorPanel=document.querySelector('.director-panel'),unitChartBox=document.querySelector('.unit-panel .unit-chartbox');
+ const syncUnitChartHeight=()=>{if(!chartPanel||!directorPanel||!unitChartBox)return;if(window.matchMedia('(max-width:1100px)').matches){chartPanel.style.height='';unitChartBox.style.height='260px';}else{const panelHeight=Math.ceil(directorPanel.scrollHeight);chartPanel.style.height=panelHeight+'px';const panelStyle=getComputedStyle(chartPanel),head=chartPanel.querySelector('.panelhead'),headHeight=head?head.getBoundingClientRect().height:0,available=panelHeight-parseFloat(panelStyle.paddingTop)-parseFloat(panelStyle.paddingBottom)-headHeight-16;unitChartBox.style.height=Math.max(210,available)+'px';}if(unitChart){unitChart.resize();unitChart.update('none');}};
+ const scheduleUnitChartHeight=()=>requestAnimationFrame(()=>requestAnimationFrame(syncUnitChartHeight));scheduleUnitChartHeight();
+ if(window.unitChartResizeObserver)window.unitChartResizeObserver.disconnect();if(window.ResizeObserver){window.unitChartResizeObserver=new ResizeObserver(scheduleUnitChartHeight);window.unitChartResizeObserver.observe(directorPanel);}
+ if(window.unitChartMutationObserver)window.unitChartMutationObserver.disconnect();const directorBody=document.getElementById('tbody');if(directorBody){window.unitChartMutationObserver=new MutationObserver(scheduleUnitChartHeight);window.unitChartMutationObserver.observe(directorBody,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});}
+ if(window.syncUnitChartHeightHandler)window.removeEventListener('resize',window.syncUnitChartHeightHandler);window.syncUnitChartHeightHandler=scheduleUnitChartHeight;window.addEventListener('resize',scheduleUnitChartHeight);
 }
 
+// Inicialización de filtros mensuales (faltaba en la versión anterior y detenía todo el render semanal).
 const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const monthMenu=document.getElementById('monthMenu'),monthButton=document.getElementById('monthButton');
-const currentMonth=new Date().getMonth()+1;
-monthMenu.innerHTML=monthNames.map((m,i)=>`<label class="multi-option"><input type="checkbox" value="${i+1}" ${i+1===currentMonth?'checked':''}> ${m}</label>`).join('')+`<div class="multi-actions"><button type="button" id="monthAll">Seleccionar todos</button><button type="button" id="monthNone">Limpiar</button></div>`;
-const monthChecks=[...monthMenu.querySelectorAll('input[type="checkbox"]')];
+const monthMenu=document.getElementById('monthMenu');
+const monthButton=document.getElementById('monthButton');
 const clientSel=document.getElementById('clientFilter');
-const clientNames=[...new Set((DATA.monthlyDetail||[]).map(r=>r.Anunciante||r.Cliente))].sort((a,b)=>a.localeCompare(b,'es'));
-clientNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;clientSel.appendChild(o)});
+monthNames.forEach((name,index)=>{
+ const label=document.createElement('label'); label.className='multi-option';
+ const input=document.createElement('input'); input.type='checkbox'; input.value=String(index+1); input.checked=(index+1)===11;
+ label.append(input,document.createTextNode(' '+name)); monthMenu.appendChild(label);
+});
+const monthActions=document.createElement('div'); monthActions.className='multi-actions';
+monthActions.innerHTML='<button type="button" id="monthAll">Seleccionar todos</button><button type="button" id="monthNone">Limpiar</button>';
+monthMenu.appendChild(monthActions);
+const monthChecks=[...monthMenu.querySelectorAll('input[type="checkbox"]')];
+[...new Set((DATA.monthlyDetail||[]).map(r=>r.Anunciante||r.Cliente).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')).forEach(name=>{
+ const option=document.createElement('option'); option.value=name; option.textContent=name; clientSel.appendChild(option);
+});
 function selectedMonths(){return monthChecks.filter(c=>c.checked).map(c=>Number(c.value))}
 function updateMonthButton(){const a=selectedMonths();monthButton.textContent=a.length===12?'Todos los meses':a.length===0?'Ningún mes':a.map(n=>monthNames[n-1].slice(0,3)).join(', ')}
 monthButton.addEventListener('click',()=>{monthMenu.classList.toggle('open');monthButton.setAttribute('aria-expanded',monthMenu.classList.contains('open')?'true':'false')});

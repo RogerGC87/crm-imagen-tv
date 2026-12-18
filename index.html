@@ -141,11 +141,22 @@
   .consulta-table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
   .consulta-table th{background:#f5f7f9;color:#667788;text-transform:uppercase;font-size:11px;letter-spacing:1px;text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
   .consulta-table td{padding:13px 14px;border-bottom:1px solid #edf0f3;font-size:14px;vertical-align:middle}
+  .cierres-table th,.cierres-table td{text-align:center !important}
+  #cierresClientInvestmentCard .cierres-table-title,
+  #cierresClientInvestmentCard .cierres-table-title h3{text-align:center!important}
+  #cierresClientInvestmentTable{width:max-content;min-width:100%;table-layout:auto}
+  #cierresClientInvestmentTable th:first-child,
+  #cierresClientInvestmentTable td:first-child{width:1%;white-space:nowrap;text-align:left!important}
+
   .consulta-table tr:last-child td{border-bottom:0}
   .consulta-table tbody tr:hover{background:#f9fbfc}
   .consulta-empty{padding:28px;text-align:center;color:#7a8998;font-size:13px}
   .estado-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#eef2f5;color:#526273;font-size:12px;font-weight:700}
   .forecast{font-weight:800;white-space:nowrap}
+  .cierres-action{display:inline-block;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:400;letter-spacing:.25px;white-space:nowrap}
+  .cierres-action-regresar{background:#f9dddd;color:#a52a2a}
+  .cierres-action-mantener{background:#fff1c7;color:#806000}
+  .cierres-action-crecer{background:#dcefe1;color:#246b3a}
   .consulta-status{font-size:12px;color:#7a8998;margin-left:auto}
   .consulta-error{display:none;margin:12px 0;padding:11px 13px;border-radius:10px;background:#fff0f2;color:#b20f22;font-size:13px}
   @media(max-width:720px){.consulta{padding:20px}.consulta-controls input{min-width:100%}.consulta-controls select{flex:1;min-width:0}}
@@ -852,6 +863,34 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   .dash-head h2.management-title{font-size:26px}
   .dash-head .management-subtitle{font-size:16px}
 }
+
+  .cierres-wrap{max-width:1500px;margin:0 auto;padding:8px 2px 28px}.cierres-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin:12px 0 22px}.cierres-eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#e34b50}.cierres-heading h2{margin:6px 0;font-size:26px;color:#18344c}.cierres-heading p{margin:0;color:#718294;font-size:13px}.cierres-updated{font-size:11px;color:#7b8b99}.cierres-kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}.cierres-kpi,.cierres-table-card{background:#fff;border:1px solid #e2e9ef;border-radius:13px;padding:19px;box-shadow:0 5px 18px rgba(20,45,68,.045)}.cierres-kpi-label{font-size:11px;font-weight:800;letter-spacing:1.1px;color:#536b7d;margin-bottom:17px}.cierres-kpi-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cierres-kpi-years>div{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:7px;min-width:0}.cierres-kpi-years>div:first-child::after{content:"";display:block;height:13px;flex:0 0 13px}.cierres-kpi-years small{font-size:10px;color:#8493a0;font-weight:700}.cierres-kpi-years strong{font-size:clamp(18px,2vw,26px);color:#18344c;white-space:nowrap}.cierres-kpi-years em{font-size:11px;font-style:normal;font-weight:700;color:#667b8b}.cierres-table-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cierres-table-title h3{margin:0;color:#18344c;font-size:16px}.cierres-table-title span,.cierres-footnote{font-size:11px;color:#8493a0}.cierres-table tfoot td{font-weight:800;background:#f4f7fa}
+  .cierres-filterbar{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:#6f8291;font-size:13px;font-weight:700}
+  .cierres-filterbar select{min-width:190px;padding:10px 13px;border:1px solid #dfe6ec;border-radius:10px;background:#fff;color:#263f55;font:inherit;font-weight:500}
+  .cierres-rings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 18px}
+  .cierres-ring-card{background:#fff;border:1px solid #e2e9ef;border-radius:13px;padding:19px;box-shadow:0 5px 18px rgba(20,45,68,.045);min-width:0}
+  .cierres-ring-card h3{margin:0;color:#18344c;font-size:16px}
+  .cierres-ring-card>p{margin:6px 0 12px;color:#8493a0;font-size:11px}
+  .cierres-ring-layout{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+  .cierres-ring-svg{width:min(100%,250px);height:auto;flex:0 1 230px;overflow:visible}
+  .cierres-ring-legend{display:grid;gap:9px;min-width:190px;flex:1;text-align:center}
+  .cierres-ring-legend-row{display:grid;grid-template-columns:64px minmax(150px,1fr);gap:8px;align-items:center;color:#42586a;font-size:12px;text-align:center}
+  .cierres-ring-dot{width:10px;height:10px;border-radius:50%;margin:0 auto}
+  .cierres-ring-series{display:flex;align-items:center;justify-content:flex-start;gap:7px;text-align:left;white-space:nowrap}
+  .cierres-ring-series .cierres-ring-dot{flex:0 0 10px;margin:0}
+  .cierres-ring-year-head{display:grid;grid-template-columns:64px minmax(150px,1fr);gap:8px;align-items:center;color:#7a8995;font-size:11px;text-align:center}
+  .cierres-ring-year-head .cierres-ring-values{margin-top:0}
+
+  .cierres-ring-values{display:grid;grid-template-columns:repeat(3,minmax(42px,1fr));gap:7px;margin-top:4px;color:#7a8995;font-size:11px;text-align:center;justify-items:center}
+  .cierres-ring-values span{white-space:nowrap;text-align:center}
+  .cierres-ring-center{font-size:12px;font-weight:800;fill:#18344c;text-anchor:middle}
+  .cierres-ring-subcenter{font-size:9px;fill:#8493a0;text-anchor:middle}
+  @media(max-width:900px){.cierres-rings-grid{grid-template-columns:1fr}}
+.cierres-message{padding:30px;text-align:center;color:#6f8291;background:#fff;border:1px solid #e2e9ef;border-radius:12px}.cierres-error{padding:14px 16px;background:#fff1f1;border:1px solid #f1c7c7;border-radius:10px;color:#a33232;margin-bottom:15px}.cierres-footnote{margin:13px 3px;line-height:1.6}.cierres-positive{color:#27834b!important}.cierres-negative{color:#c04444!important}@media(max-width:900px){.cierres-kpis{grid-template-columns:1fr}.cierres-heading{align-items:flex-start;flex-direction:column}.cierres-table-wrap{overflow-x:auto}.cierres-table{min-width:760px}}
+
+
+/* Ocultar títulos superiores de navegación en todas las vistas */
+.view-nav { display: none !important; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
@@ -1137,6 +1176,20 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   @media(max-width:420px){
     .portal-brand-copy .subtitle{font-size:10px!important;letter-spacing:1.5px!important}
   }
+
+  /* Los títulos principales de las vistas replican exactamente la tipografía de Inicio */
+  .view .consulta-head h2,
+  .view .consumos-screen-head h2,
+  .view .management-title,
+  .view .cierres-heading h2 {
+    font-size: 26px !important;
+    line-height: 1.12 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.7px !important;
+    color: #17324d !important;
+    margin: 0 0 7px !important;
+  }
+
 </style>
 
 </head>
@@ -1219,6 +1272,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       <div class="sidebar-label">NAVEGACIÓN</div>
       <nav class="crm-nav">
         <button type="button" class="crm-nav-item active" data-nav="home"><span class="nav-icon">⌂</span><span>Inicio</span></button>
+        <button type="button" class="crm-nav-item" data-nav="cierres"><span class="nav-icon">▣</span><span>Cierres TV</span></button>
         <button type="button" class="crm-nav-item" data-nav="consulta"><span class="nav-icon">▦</span><span>Clientes</span></button>
         <button type="button" class="crm-nav-item" data-nav="consumos"><span class="nav-icon">▤</span><span>Ficha Cliente</span></button>
         <button type="button" class="crm-nav-item" data-nav="contactos"><span class="nav-icon">♙</span><span>Contactos</span></button>
@@ -1293,7 +1347,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       <div class="consulta">
         <div class="consulta-head">
           <div class="icon">🔎</div>
-          <div><div class="eyebrow">Clientes</div><h2>Clientes</h2><p class="desc">Consulta, actualiza y gestiona tu cartera comercial.</p></div>
+          <div><h2>CLIENTES</h2><p class="desc">Consulta, actualiza y gestiona la cartera comercial.</p></div>
           <div class="view-actions">
             <a class="view-action-btn orange" href="https://forms.fillout.com/t/hSpAXq69fLus" data-form="alta"><span class="btn-icon">＋</span> Alta de cliente</a>
             <a class="view-action-btn primary" href="https://forms.fillout.com/t/n17f6KbKDVus" data-form="seguimiento" target="_blank" rel="noopener"><span class="btn-icon">＋</span> Registrar seguimiento</a>
@@ -1322,7 +1376,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       <div class="view-nav"><div class="view-title">Consumos y Forecast 2027</div></div>
       <div class="consumos-screen-wrap">
         <div class="consumos-screen-head">
-          <div><div class="eyebrow">Análisis comercial</div><h2 style="margin:5px 0 0;color:#102b43">Consumos por cliente</h2><p class="desc" style="margin-top:6px"></p></div>
+          <div><div class="eyebrow">Análisis comercial</div><h2 style="margin:5px 0 0;color:#102b43">CONSUMOS POR CLIENTE</h2><p class="desc" style="margin-top:6px"></p></div>
           <div class="consumos-client-picker"><label for="consumosClienteSelect">Seleccionar cliente</label><select id="consumosClienteSelect"><option value="">Cargando clientes…</option></select></div>
         </div>
         <div id="consumosScreenError" class="consulta-error"></div>
@@ -1338,8 +1392,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <div class="consulta-head">
           <div class="icon">👥</div>
           <div>
-            <div class="eyebrow">Contactos</div>
-            <h2>Contactos</h2>
+            <h2>CONTACTOS</h2>
             <p class="desc">Busca y consulta la información completa de tus contactos.</p>
           </div>
           <div class="view-actions">
@@ -1519,8 +1572,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <div class="consulta-head">
           <div class="icon">☑</div>
           <div>
-            <div class="eyebrow">Seguimientos</div>
-            <h2>Clientes en seguimiento</h2>
+            <h2>CLIENTES EN SEGUIMIENTO</h2>
             <p class="desc">Clientes que ya avanzaron de Nuevo y requieren gestión comercial.</p>
           </div>
           <div class="view-actions">
@@ -1559,6 +1611,54 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
           title="Dashboard de Descarga"
           loading="lazy"
           referrerpolicy="same-origin"></iframe>
+      </div>
+    </section>
+
+    <section id="cierresView" class="view" aria-hidden="true">
+      <div class="view-nav"></div>
+      <div class="cierres-wrap">
+        <div class="cierres-heading"><div><h2>CIERRES DE TELEVISIÓN</h2><p>Descarga histórica 2025–2026 y cierres registrados en CRM para 2027.</p></div><div id="cierresUpdatedAt" class="cierres-updated">Actualizando información…</div></div>
+        <div id="cierresLoading" class="cierres-message">Consultando Descarga y CRM…</div>
+        <div id="cierresError" class="cierres-error" style="display:none"></div>
+        <div id="cierresContent" style="display:none">
+          <div class="cierres-filterbar">
+            <label for="cierresDireccionFilter">Dirección</label>
+            <select id="cierresDireccionFilter">
+              <option value="">Todas</option>
+              <option value="BI">BI</option><option value="GS">GS</option><option value="LAH">LAH</option><option value="JA">JA</option>
+            </select>
+          </div>
+          <div class="cierres-kpis">
+            <article class="cierres-kpi"><div class="cierres-kpi-label">CIERRES - DESCARGA</div><div class="cierres-kpi-years"><div><small>TOTAL 2025</small><strong id="cierresTotal2025">—</strong></div><div><small>TOTAL 2026</small><strong id="cierresTotal2026">—</strong><em id="cierresVar2026">—</em></div><div><small>TOTAL 2027</small><strong id="cierresTotal2027">—</strong><em id="cierresVar2027">—</em></div></div></article>
+            <article class="cierres-kpi"><div class="cierres-kpi-label">CLIENTES ACTIVOS - CERRADOS</div><div class="cierres-kpi-years"><div><small>TOTAL 2025</small><strong id="cierresClientes2025">—</strong></div><div><small>TOTAL 2026</small><strong id="cierresClientes2026">—</strong><em id="cierresClientesVar2026">—</em></div><div><small>TOTAL 2027</small><strong id="cierresClientes2027">—</strong><em id="cierresClientesVar2027">—</em></div></div></article>
+          </div>
+          <section class="cierres-rings-grid" aria-label="Gráficas por dirección">
+            <article class="cierres-ring-card">
+              <h3>Descarga por Dirección</h3>
+              <p>Anillos de afuera hacia dentro: 2025, 2026 y 2027</p>
+              <div id="cierresDownloadRings"></div>
+            </article>
+            <article class="cierres-ring-card">
+              <h3>Clientes por Dirección</h3>
+              <p>Anillos de afuera hacia dentro: 2025, 2026 y 2027</p>
+              <div id="cierresClientRings"></div>
+            </article>
+          </section>
+          <section class="cierres-table-card"><div class="cierres-table-title"><h3>Desglose por Dirección</h3></div><div class="consulta-table-wrap"><table class="consulta-table cierres-table"><thead><tr><th>Dirección</th><th>2025</th><th>2026</th><th>Variación</th><th>2027 · Cierres CRM</th><th>Clientes</th></tr></thead><tbody id="cierresDirectionBody"></tbody><tfoot id="cierresDirectionFoot"></tfoot></table></div></section>
+          <section class="cierres-table-card" id="cierresClientInvestmentCard">
+            <div class="cierres-table-title" style="justify-content:center;text-align:center;">
+              <h3 style="width:100%;text-align:center;">TABLA CLIENTES</h3>
+            </div>
+            <div class="consulta-table-wrap">
+              <table class="consulta-table cierres-table" id="cierresClientInvestmentTable" style="width:max-content;min-width:100%;table-layout:auto;">
+                <thead><tr><th>Cliente</th><th>Dirección</th><th>Gerente</th><th>2025</th><th>2026</th><th>2027</th><th>ACCIÓN</th></tr></thead>
+                <tbody id="cierresClientInvestmentBody"></tbody>
+                <tfoot id="cierresClientInvestmentFoot"></tfoot>
+              </table>
+            </div>
+          </section>
+          <div class="cierres-footnote">2025 y 2026 se consultan directamente desde <strong>dashboard-descarga</strong>. 2027 suma el Forecast de clientes con estatus <strong>Cerrado - Ganado</strong>. La vista se actualiza al entrar o al pulsar Actualizar.</div>
+        </div>
       </div>
     </section>
 
@@ -1964,7 +2064,8 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     consumos: consumosView,
     contactos: contactosView,
     seguimientos: seguimientosView,
-    descarga: descargaView
+    descarga: descargaView,
+    cierres: document.getElementById('cierresView')
   };
 
   function activateSidebar(name) {
@@ -1988,6 +2089,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     if (name === 'contactos') loadContactos();
     if (name === 'seguimientos') loadSeguimientos();
     if (name === 'home') loadDashboard();
+    if (name === 'cierres') loadCierresTV();
   }
 
   showView('home');
@@ -2587,7 +2689,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       currency:'MXN',
       minimumFractionDigits:1,
       maximumFractionDigits:1
-    }).format(millions) + ' M';
+    }).format(millions);
   }
 
   let contactosData = [];
@@ -4535,6 +4637,259 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   if (RECOVERY_FLOW) {
     showResetPassword();
   }
+
+  // Vista Cierres TV: consume la función Descarga sin modificarla y consulta los clientes del CRM.
+  let cierresLoadInFlight = false;
+  const CIERRES_DIRECTIONS = ['BI','GS','LAH','JA'];
+  function cierresMoney(value){
+    const n=Number(value)||0;
+    return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:2,maximumFractionDigits:2}).format(n/1000000);
+  }
+  function cierresPct(current, previous){
+    if(!previous) return '—';
+    const p=(current-previous)/Math.abs(previous)*100;
+    return `${p>0?'+':''}${p.toFixed(0)}%`;
+  }
+  function cierresStatus(value){
+    return String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—_|-]+/g,' ').replace(/\s+/g,' ').trim();
+  }
+
+  const CIERRES_DIRECTION_COLORS = {
+    BI: '#7c5ac7',
+    GS: '#2f855a',
+    LAH: '#218cc7',
+    JA: '#d97706'
+  };
+  const CIERRES_MANAGER_COLORS = [
+    '#218cc7', '#2f855a', '#d97706', '#7c5ac7',
+    '#c2416b', '#0f766e', '#4f46e5', '#64748b',
+    '#b45309', '#15803d', '#be185d', '#0369a1'
+  ];
+  let CIERRES_ACTIVE_SERIES_COLORS = CIERRES_DIRECTIONS.map(dir => CIERRES_DIRECTION_COLORS[dir]);
+  function cierresRingSvg(series, centerValue, centerLabel, formatter){
+    const radii=[88,66,44], stroke=14, years=[2025,2026,2027];
+    const maxSweep=0.75, rotation=45;
+    const totals=series.map(values=>values.reduce((sum,v)=>sum+(Number(v)||0),0));
+    const baseTotal=totals[0]||0;
+    const rings=series.map((values,idx)=>{
+      const total=totals[idx]||0;
+      const radius=radii[idx], full=2*Math.PI*radius;
+      const arc=full*maxSweep*(baseTotal>0?Math.min(1,total/baseTotal):0);
+      const trackArc=full*maxSweep;
+      let offset=0;
+      const track=`<circle cx="110" cy="110" r="${radius}" fill="none" stroke="#edf1f5" stroke-width="${stroke}" stroke-linecap="butt" stroke-dasharray="${trackArc} ${full-trackArc}" transform="rotate(${rotation} 110 110)"/>`;
+      const segments=values.map((raw,i)=>{
+        const value=Math.max(0,Number(raw)||0), length=total>0?arc*value/total:0;
+        const segment=length>0
+          ? `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${CIERRES_ACTIVE_SERIES_COLORS[i]}" stroke-width="${stroke}" stroke-linecap="butt" stroke-dasharray="${length} ${full-length}" stroke-dashoffset="${-offset}" transform="rotate(${rotation} 110 110)"><title>${(window.CIERRES_DIRECTIONS||CIERRES_DIRECTIONS)[i]} ${years[idx]}: ${formatter(value)}</title></circle>`
+          : '';
+        offset+=length;
+        return segment;
+      }).join('');
+      return track+segments;
+    }).join('');
+    return `<svg class="cierres-ring-svg" viewBox="0 0 220 220" role="img" aria-label="Anillos parciales concéntricos 2025, 2026 y 2027">${rings}</svg>`;
+  }
+  function renderCierresRings(targetId, series, formatter, centerFormatter){
+    const target=document.getElementById(targetId);
+    if(!target) return;
+    const totals=series.map(row=>row.reduce((sum,v)=>sum+(Number(v)||0),0));
+    const svg=cierresRingSvg(series,centerFormatter(totals[0]),'TOTAL 2025',formatter);
+    const yearTotals=series.map(row=>row.reduce((sum,v)=>sum+(Number(v)||0),0));
+    const pct=(value,total)=>total>0?((Number(value)||0)/total*100).toFixed(1)+'%':'0.0%';
+    const legend=(window.CIERRES_DIRECTIONS||CIERRES_DIRECTIONS).map((dir,i)=>`
+      <div class="cierres-ring-legend-row">
+        <div class="cierres-ring-series">
+          <span class="cierres-ring-dot" style="background:${CIERRES_ACTIVE_SERIES_COLORS[i]}"></span>
+          <strong>${dir}</strong>
+        </div>
+        <div class="cierres-ring-values">
+          <span>${pct(series[0][i],yearTotals[0])}</span>
+          <span>${pct(series[1][i],yearTotals[1])}</span>
+          <span>${pct(series[2][i],yearTotals[2])}</span>
+        </div>
+      </div>`).join('');
+    target.innerHTML=`<div class="cierres-ring-layout">${svg}<div class="cierres-ring-legend"><div class="cierres-ring-year-head"><span></span><div class="cierres-ring-values"><span>2025</span><span>2026</span><span>2027</span></div></div>${legend}</div></div>`;
+  }
+
+  let cierresPayloadCache=null, cierresCrmCache=null;
+  async function loadCierresTV(forceReload=true){
+    if(cierresLoadInFlight) return;
+    cierresLoadInFlight=true;
+    const loading=document.getElementById('cierresLoading'), content=document.getElementById('cierresContent'), errorBox=document.getElementById('cierresError');
+    const filter=document.getElementById('cierresDireccionFilter');
+    const selectedDirector=filter?.value||'';
+    loading.style.display='block'; content.style.display='none'; errorBox.style.display='none';
+    try{
+      if(forceReload || !cierresPayloadCache || !cierresCrmCache){
+        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+        if(sessionError||!sessionData.session) throw new Error('Sesión no disponible. Inicia sesión nuevamente.');
+        const session=sessionData.session, headers={Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_PUBLISHABLE_KEY};
+        const [descResponse,crmResponse]=await Promise.all([
+          fetch(`${DESCARGA_FUNCTION_URL}`,{method:'GET',headers}),
+          fetch(`${NOTION_FUNCTION_URL}`,{method:'GET',headers})
+        ]);
+        const [descPayload,crmPayload]=await Promise.all([descResponse.json(),crmResponse.json()]);
+        if(!descResponse.ok) throw new Error(descPayload.error||'No fue posible consultar la descarga histórica.');
+        if(!crmResponse.ok) throw new Error(crmPayload.error||'No fue posible consultar los clientes del CRM.');
+        cierresPayloadCache=descPayload.data||descPayload;
+        cierresCrmCache=Array.isArray(crmPayload.clientes)?crmPayload.clientes:[];
+      }
+      const d=cierresPayloadCache;
+      const directorUnits=Array.isArray(d.directorUnits)?d.directorUnits:[];
+      const managers=Array.isArray(d.managers)?d.managers:[];
+      const monthly=Array.isArray(d.monthlyDetail)?d.monthlyDetail:[];
+      const nationalByDirection=directorUnits.filter(r=>String(r['Unidad de negocio']||'').toLowerCase()==='nacional');
+      const nationalManagers=managers.filter(r=>String(r['Unidad de negocio']||'').toLowerCase()==='nacional');
+      const nationalUnit=(Array.isArray(d.units)?d.units:[]).find(r=>String(r.unidad||'').toLowerCase()==='nacional')||{};
+      const clients=cierresCrmCache;
+      const nationalMonthly=monthly.filter(r=>normalizeClientKey(getClienteField(r,'Unidad de negocio','unidad de negocio','unidadNegocio','unidad_negocio','unit'))==='NACIONAL');
+      const nationalClientKeys=new Set(nationalMonthly.map(r=>normalizeClientKey(getClienteField(r,'Cliente','cliente','Anunciante','anunciante'))).filter(Boolean));
+      const isNationalCrmClient=c=>{
+        const explicitUnit=normalizeClientKey(getClienteField(c,'Unidad de negocio','unidad de negocio','unidadNegocio','unidad_negocio','unidad','Unit','unit'));
+        if(explicitUnit) return explicitUnit==='NACIONAL';
+        const clientName=normalizeClientKey(getClienteField(c,'cliente','Cliente','nombre','Nombre','anunciante','Anunciante'));
+        return Boolean(clientName && nationalClientKeys.has(clientName));
+      };
+      const closed=clients.filter(c=>['cerrado ganado','cerrado ganada','ganado','ganada','closed won'].includes(cierresStatus(getClienteField(c,'estado','estadoLead','estado_lead','estatus'))));
+      const closedNational=closed.filter(isNationalCrmClient);
+      const getDirection=c=>String(getClienteField(c,'direccion','direccionComercial','direccion_comercial','Director','director')||'').trim().toUpperCase();
+      const getManager=c=>String(getClienteField(c,'gerente','Gerente','manager','Manager')||'').trim();
+      const managerGroups=selectedDirector
+        ? [...new Set(nationalManagers.filter(r=>String(r.Director||'').trim().toUpperCase()===selectedDirector).map(r=>String(r.Gerente||'').trim()).filter(Boolean))]
+            .sort((a,b)=>a.localeCompare(b,'es'))
+        : [];
+      const viewRows=selectedDirector
+        ? managerGroups.map(manager=>{
+            const source=nationalManagers.filter(r=>String(r.Director||'').trim().toUpperCase()===selectedDirector && String(r.Gerente||'').trim()===manager);
+            const won=closedNational.filter(c=>getDirection(c)===selectedDirector && getManager(c)===manager);
+            const v25=source.reduce((sum,r)=>sum+(Number(r.descarga2025)||0),0);
+            const v26=source.reduce((sum,r)=>sum+(Number(r.descarga2026)||0),0);
+            const amount=won.reduce((sum,c)=>sum+(Number(getClienteField(c,'forecast','forecast2027','forecast_2027'))||0),0);
+            const count=new Set(won.map(c=>String(getClienteField(c,'id','notion_page_id','notionPageId','pageId','cliente','Cliente','nombre','Nombre')||'').trim().toUpperCase()).filter(Boolean)).size;
+            return {label:manager,v25,v26,amount,count};
+          })
+        : CIERRES_DIRECTIONS.map(dir=>{
+            const sr=nationalByDirection.find(r=>String(r.Director||'').trim().toUpperCase()===dir)||{};
+            const won=closedNational.filter(c=>getDirection(c)===dir);
+            const amount=won.reduce((sum,c)=>sum+(Number(getClienteField(c,'forecast','forecast2027','forecast_2027'))||0),0);
+            const v25=Number(sr.descarga2025)||0, v26=Number(sr.descarga2026)||0;
+            const count=new Set(won.map(c=>String(getClienteField(c,'id','notion_page_id','notionPageId','pageId','cliente','Cliente','nombre','Nombre')||'').trim().toUpperCase()).filter(Boolean)).size;
+            return {label:dir,v25,v26,amount,count};
+          });
+      const selectedMonthly=nationalMonthly.filter(r=>{
+        if(!selectedDirector) return true;
+        return String(getClienteField(r,'Director','director','Dirección','Direccion','direccion')||'').trim().toUpperCase()===selectedDirector;
+      });
+      const total2025=selectedDirector
+        ? viewRows.reduce((sum,r)=>sum+r.v25,0)
+        : Number(nationalUnit.consumo2025??nationalByDirection.reduce((sum,r)=>sum+(Number(r.descarga2025)||0),0));
+      const total2026=selectedDirector
+        ? viewRows.reduce((sum,r)=>sum+r.v26,0)
+        : Number(nationalUnit.descarga2026??nationalByDirection.reduce((sum,r)=>sum+(Number(r.descarga2026)||0),0));
+      const selectedClosed=selectedDirector?closedNational.filter(c=>getDirection(c)===selectedDirector):closedNational;
+      const forecast2027=selectedClosed.reduce((sum,c)=>sum+(Number(getClienteField(c,'forecast','forecast2027','forecast_2027'))||0),0);
+      const uniqueCount=(rows,yearField)=>new Set(rows.filter(r=>(Number(r[yearField])||0)!==0).map(r=>normalizeClientKey(getClienteField(r,'Cliente','cliente','Anunciante','anunciante'))).filter(Boolean)).size;
+      const count2025=uniqueCount(selectedMonthly,'real2025'), count2026=uniqueCount(selectedMonthly,'real2026');
+      const count2027=new Set(selectedClosed.map(c=>normalizeClientKey(getClienteField(c,'id','notion_page_id','notionPageId','pageId','cliente','Cliente','nombre','Nombre'))).filter(Boolean)).size;
+      document.getElementById('cierresTotal2025').textContent=cierresMoney(total2025);
+      document.getElementById('cierresTotal2026').textContent=cierresMoney(total2026);
+      document.getElementById('cierresTotal2027').textContent=cierresMoney(forecast2027);
+      document.getElementById('cierresVar2026').textContent=cierresPct(total2026,total2025)+' vs 2025';
+      document.getElementById('cierresVar2027').textContent=cierresPct(forecast2027,total2026)+' vs 2026';
+      document.getElementById('cierresClientes2025').textContent=count2025.toLocaleString('es-MX');
+      document.getElementById('cierresClientes2026').textContent=count2026.toLocaleString('es-MX');
+      document.getElementById('cierresClientes2027').textContent=count2027.toLocaleString('es-MX');
+      document.getElementById('cierresClientesVar2026').textContent=cierresPct(count2026,count2025)+' vs 2025';
+      document.getElementById('cierresClientesVar2027').textContent=cierresPct(count2027,count2026)+' vs 2026';
+      document.querySelector('.cierres-table-title h3').textContent=selectedDirector?'Desglose por Gerente · '+selectedDirector:'Desglose por Dirección';
+      const body=document.getElementById('cierresDirectionBody');
+      body.innerHTML=viewRows.map(r=>`<tr><td><strong>${r.label}</strong></td><td>${cierresMoney(r.v25)}</td><td>${cierresMoney(r.v26)}</td><td>${cierresPct(r.v26,r.v25)}</td><td>${cierresMoney(r.amount)}</td><td>${r.count.toLocaleString('es-MX')}</td></tr>`).join('');
+      // Inversión anual por cliente: solo Nacional. Los importes 2025/2026
+      // salen del detalle mensual nacional y 2027 de los cierres ganados del CRM.
+      const clientInvestmentMap=new Map();
+      const addInvestmentClient=(name,direction,manager)=>{
+        const label=String(name||'').trim();
+        const normalized=normalizeClientKey(label);
+        if(!normalized) return null;
+        const dir=String(direction||'').trim().toUpperCase();
+        const mgr=String(manager||'').trim();
+        const key=normalized+'|'+dir+'|'+mgr.trim().toUpperCase();
+        if(!clientInvestmentMap.has(key)){
+          clientInvestmentMap.set(key,{cliente:label,direccion:dir,gerente:mgr,v25:0,v26:0,v27:0});
+        }
+        return clientInvestmentMap.get(key);
+      };
+      selectedMonthly.forEach(r=>{
+        const item=addInvestmentClient(
+          getClienteField(r,'Cliente','cliente','Anunciante','anunciante'),
+          getClienteField(r,'Director','director','Dirección','Direccion','direccion'),
+          getClienteField(r,'Gerente','gerente','Manager','manager')
+        );
+        if(item){
+          item.v25+=Number(r.real2025)||0;
+          item.v26+=Number(r.real2026)||0;
+        }
+      });
+      selectedClosed.forEach(c=>{
+        const item=addInvestmentClient(
+          getClienteField(c,'cliente','Cliente','nombre','Nombre','anunciante','Anunciante'),
+          getDirection(c),
+          getClienteField(c,'gerente','Gerente','manager','Manager')
+        );
+        if(item) item.v27+=Number(getClienteField(c,'forecast','forecast2027','forecast_2027'))||0;
+      });
+      const clientInvestmentRows=[...clientInvestmentMap.values()]
+        .filter(r=>r.v25!==0||r.v26!==0||r.v27!==0)
+        .sort((a,b)=>a.cliente.localeCompare(b.cliente,'es'));
+      const clientInvestmentBody=document.getElementById('cierresClientInvestmentBody');
+      if(clientInvestmentBody){
+        clientInvestmentBody.innerHTML=clientInvestmentRows.map(r=>{
+          // ACCIÓN: REGRESAR si tuvo inversión en 2025 y no en 2026;
+          // MANTENER si 2026 es igual/mayor o hasta 10% menor que 2025;
+          // CRECER si la caída de 2026 frente a 2025 supera el 10%.
+          const accion = r.v25>0 && r.v26<=0 ? 'REGRESAR'
+            : r.v25>0 && r.v26<r.v25*0.9 ? 'CRECER'
+            : 'MANTENER';
+          const accionClass = accion==='REGRESAR' ? 'regresar' : accion==='CRECER' ? 'crecer' : 'mantener';
+          return `<tr><td><strong>${r.cliente}</strong></td><td>${r.direccion||'—'}</td><td>${r.gerente||'—'}</td><td>${cierresMoney(r.v25)}</td><td>${cierresMoney(r.v26)}</td><td>${cierresMoney(r.v27)}</td><td><span class=\"cierres-action cierres-action-${accionClass}\">${accion}</span></td></tr>`;
+        }).join('')||'<tr><td colspan="7">Sin información para mostrar.</td></tr>';
+      }
+      const clientInvestmentFoot=document.getElementById('cierresClientInvestmentFoot');
+      if(clientInvestmentFoot){
+        clientInvestmentFoot.innerHTML=`<tr><td>TOTAL NACIONAL</td><td></td><td></td><td>${cierresMoney(clientInvestmentRows.reduce((s,r)=>s+r.v25,0))}</td><td>${cierresMoney(clientInvestmentRows.reduce((s,r)=>s+r.v26,0))}</td><td>${cierresMoney(clientInvestmentRows.reduce((s,r)=>s+r.v27,0))}</td><td></td></tr>`;
+      }
+      const chartLabels=viewRows.map(r=>r.label);
+      const downloadSeries=[viewRows.map(r=>r.v25),viewRows.map(r=>r.v26),viewRows.map(r=>r.amount)];
+      const clientValues=(yearField,label)=>{
+        if(!selectedDirector) return CIERRES_DIRECTIONS.map(dir=>{
+          const set=new Set(nationalMonthly.filter(r=>String(getClienteField(r,'Director','director','Dirección','Direccion','direccion')||'').trim().toUpperCase()===dir && (Number(r[yearField])||0)!==0).map(r=>normalizeClientKey(getClienteField(r,'Cliente','cliente','Anunciante','anunciante'))).filter(Boolean));
+          return set.size;
+        });
+        return chartLabels.map(manager=>{
+          const set=new Set(selectedMonthly.filter(r=>String(getClienteField(r,'Gerente','gerente','Manager','manager')||'').trim()===manager && (Number(r[yearField])||0)!==0).map(r=>normalizeClientKey(getClienteField(r,'Cliente','cliente','Anunciante','anunciante'))).filter(Boolean));
+          return set.size;
+        });
+      };
+      const clientSeries=[clientValues('real2025'),clientValues('real2026'),viewRows.map(r=>r.count)];
+      const priorDirections=CIERRES_DIRECTIONS;
+      window.CIERRES_DIRECTIONS=chartLabels;
+      CIERRES_ACTIVE_SERIES_COLORS = selectedDirector
+        ? chartLabels.map((_,i)=>CIERRES_MANAGER_COLORS[i % CIERRES_MANAGER_COLORS.length])
+        : chartLabels.map(dir=>CIERRES_DIRECTION_COLORS[dir] || '#718090');
+      renderCierresRings('cierresDownloadRings',downloadSeries,v=>'$'+(Number(v)/1000000).toFixed(2),v=>'$'+(Number(v)/1000000).toFixed(2));
+      renderCierresRings('cierresClientRings',clientSeries,v=>Math.round(Number(v)).toLocaleString('es-MX'),v=>Math.round(Number(v)).toLocaleString('es-MX'));
+      window.CIERRES_DIRECTIONS=priorDirections;
+      document.getElementById('cierresDirectionFoot').innerHTML=`<tr><td>TOTAL</td><td>${cierresMoney(total2025)}</td><td>${cierresMoney(total2026)}</td><td>${cierresPct(total2026,total2025)}</td><td>${cierresMoney(forecast2027)}</td><td>${count2027.toLocaleString('es-MX')}</td></tr>`;
+      document.getElementById('cierresUpdatedAt').textContent='Actualizado: '+new Date().toLocaleString('es-MX');
+      loading.style.display='none'; content.style.display='block';
+    }catch(err){
+      loading.style.display='none'; errorBox.textContent=err.message||'Error al cargar Cierres TV.'; errorBox.style.display='block';
+      console.error('Cierres TV:',err);
+    }finally{cierresLoadInFlight=false;}
+  }
+
+document.getElementById('cierresDireccionFilter')?.addEventListener('change',()=>loadCierresTV(false));
 
   // Puente seguro de sesión para el módulo Descarga 2026 embebido.
   window.addEventListener('message', async (event) => {
