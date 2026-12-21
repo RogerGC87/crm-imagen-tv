@@ -157,6 +157,7 @@
   .cierres-action-recuperar{background:#f9dddd;color:#a52a2a}
   .cierres-action-mantener{background:#fff1c7;color:#806000}
   .cierres-action-crecer{background:#dcefe1;color:#246b3a}
+  .cierres-action-sin-accion{background:#f1f3f5;color:#667788}
   .consulta-status{font-size:12px;color:#7a8998;margin-left:auto}
   .consulta-error{display:none;margin:12px 0;padding:11px 13px;border-radius:10px;background:#fff0f2;color:#b20f22;font-size:13px}
   @media(max-width:720px){.consulta{padding:20px}.consulta-controls input{min-width:100%}.consulta-controls select{flex:1;min-width:0}}
@@ -1652,8 +1653,15 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
           </section>
           <section class="cierres-table-card"><div class="cierres-table-title"><h3>Desglose por Dirección</h3></div><div class="consulta-table-wrap"><table class="consulta-table cierres-table"><thead><tr><th>Dirección</th><th>2025</th><th>2026</th><th>Variación</th><th>2027 · Cierres CRM</th><th>Clientes</th></tr></thead><tbody id="cierresDirectionBody"></tbody><tfoot id="cierresDirectionFoot"></tfoot></table></div></section>
           <section class="cierres-table-card" id="cierresClientInvestmentCard">
-            <div class="cierres-table-title" style="justify-content:center;text-align:center;">
+            <div class="cierres-table-title" style="justify-content:center;text-align:center;flex-wrap:wrap;gap:12px;">
               <h3 style="width:100%;text-align:center;">TABLA CLIENTES</h3>
+              <select id="cierresClientActionFilter" aria-label="Filtrar clientes por acción" style="padding:9px 12px;border:1px solid #cfd8df;border-radius:9px;background:#fff;color:var(--navy);font-size:13px;min-width:190px;">
+                <option value="">Todas las acciones</option>
+                <option value="RECUPERAR">RECUPERAR</option>
+                <option value="MANTENER">MANTENER</option>
+                <option value="CRECER">CRECER</option>
+                <option value="-">- (Sin acción)</option>
+              </select>
             </div>
             <div class="consulta-table-wrap">
               <table class="consulta-table cierres-table" id="cierresClientInvestmentTable" style="width:max-content;min-width:100%;table-layout:auto;">
@@ -4856,17 +4864,27 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         .filter(r=>r.v25!==0||r.v26!==0||r.v27!==0)
         .sort((a,b)=>a.cliente.localeCompare(b.cliente,'es'));
       const clientInvestmentBody=document.getElementById('cierresClientInvestmentBody');
-      if(clientInvestmentBody){
-        clientInvestmentBody.innerHTML=clientInvestmentRows.map(r=>{
-          // ACCIÓN: RECUPERAR si tuvo inversión en 2025 y no en 2026;
-          // MANTENER si 2026 es igual/mayor o hasta 10% menor que 2025;
-          // CRECER si la caída de 2026 frente a 2025 supera el 10%.
-          const accion = r.v25>0 && r.v26<=0 ? 'RECUPERAR'
-            : r.v25>0 && r.v26<r.v25*0.9 ? 'CRECER'
-            : 'MANTENER';
-          const accionClass = accion==='RECUPERAR' ? 'recuperar' : accion==='CRECER' ? 'crecer' : 'mantener';
-          return `<tr><td><strong>${r.cliente}</strong></td><td>${r.direccion||'—'}</td><td>${r.gerente||'—'}</td><td>${cierresMoney(r.v25)}</td><td>${cierresMoney(r.v26)}</td><td>${cierresMoney(r.v27)}</td><td><span class=\"cierres-action cierres-action-${accionClass}\">${accion}</span></td></tr>`;
+      // RECUPERAR con inversión 2025 menor a $500,000 se muestra sin acción (-).
+      const getClientAction=r=>{
+        if(r.v25>0 && r.v26<=0) return r.v25<500000 ? '-' : 'RECUPERAR';
+        if(r.v25>0 && r.v26<r.v25*0.9) return 'CRECER';
+        return 'MANTENER';
+      };
+      const renderClientInvestmentRows=()=>{
+        if(!clientInvestmentBody) return;
+        const selectedAction=document.getElementById('cierresClientActionFilter')?.value||'';
+        const filteredRows=clientInvestmentRows.filter(r=>!selectedAction||getClientAction(r)===selectedAction);
+        clientInvestmentBody.innerHTML=filteredRows.map(r=>{
+          const accion=getClientAction(r);
+          const accionClass=accion==='RECUPERAR'?'recuperar':accion==='CRECER'?'crecer':accion==='MANTENER'?'mantener':'sin-accion';
+          return `<tr><td><strong>${r.cliente}</strong></td><td>${r.direccion||'—'}</td><td>${r.gerente||'—'}</td><td>${cierresMoney(r.v25)}</td><td>${cierresMoney(r.v26)}</td><td>${cierresMoney(r.v27)}</td><td><span class="cierres-action cierres-action-${accionClass}">${accion}</span></td></tr>`;
         }).join('')||'<tr><td colspan="7">Sin información para mostrar.</td></tr>';
+      };
+      renderClientInvestmentRows();
+      const clientActionFilter=document.getElementById('cierresClientActionFilter');
+      if(clientActionFilter && !clientActionFilter.dataset.bound){
+        clientActionFilter.addEventListener('change',renderClientInvestmentRows);
+        clientActionFilter.dataset.bound='1';
       }
       const clientInvestmentFoot=document.getElementById('cierresClientInvestmentFoot');
       if(clientInvestmentFoot){
