@@ -222,11 +222,11 @@ if(window.DESCARGA_ACCESS?.role==='team'){
 }
 let weeklyChart, unitChart;
 function currentISOWeek(){
- // Corte operativo confirmado: semana 51 de 2026.
- return 51;
+ // Corte operativo confirmado: semana 52 de 2026.
+ return 52;
 }
 function renderWeekly(){
- const selected=dirSel.value, units=selectedUnits(), cutoffWeek=51;
+ const selected=dirSel.value, units=selectedUnits(), cutoffWeek=52;
  document.getElementById('pageTitle').textContent=`DESCARGA 2026 | ACUMULADA A LA SEMANA ${cutoffWeek}`;
  const allDetail=(DATA.weeklyDetail||[]).filter(x=>Number(x.week)<=cutoffWeek);
  const detail=allDetail.filter(x=>units.includes(x['Unidad de negocio'])&&(selected==='Todos'||x.Director===selected));
