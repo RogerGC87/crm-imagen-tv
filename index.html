@@ -479,6 +479,11 @@
   .consulta-table tbody tr:hover{background:#f9fbfc}
   .consulta-empty{padding:28px;text-align:center;color:#7a8998;font-size:13px}
   .estado-pill{display:inline-block;padding:5px 9px;border-radius:999px;background:#eef2f5;color:#526273;font-size:12px;font-weight:700}
+  /* Colores de estatus alineados con las tarjetas de Clientes por Estatus */
+  .estado-pill.estado-inicial{background:#e8f4fb;color:#258dbb}
+  .estado-pill.estado-seguimiento{background:#fff3e3;color:#d98200}
+  .estado-pill.estado-ganado{background:#e8f5ee;color:#31845f}
+  .estado-pill.estado-perdido{background:#fbeaec;color:#bf4350}
   .forecast{font-weight:800;white-space:nowrap}
   .consulta-status{font-size:12px;color:#7a8998;margin-left:auto}
   .consulta-error{display:none;margin:12px 0;padding:11px 13px;border-radius:10px;background:#fff0f2;color:#b20f22;font-size:13px}
@@ -2381,7 +2386,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   
       // Estatus remains visible in both views and follows the selected Dirección.
       const statusDefinitions = [
-        { key: 'nuevo', label: 'Nuevo', color: '#218cc7' },
+        { key: 'nuevo', label: 'INICIAL', color: '#218cc7' },
         { key: 'en seguimiento', label: 'En seguimiento', color: '#d97706' },
         { key: 'cerrado ganado', label: 'Cerrado | Ganado', color: '#2f855a' },
         { key: 'cerrado perdido', label: 'Cerrado | Perdido', color: '#c2414b' }
@@ -3037,7 +3042,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
               <td>${escapeHtml(c.gerente || '—')}</td>
               <td>${escapeHtml(c.agencia || '—')}</td>
               <td class="forecast">${formatForecast(c.forecast)}</td>
-              <td><span class="estado-pill">${escapeHtml(c.estado || 'Sin estado')}</span></td>
+              <td><span class="estado-pill ${estadoPillClass(c.estado)}">${escapeHtml(formatEstadoVisible(c.estado || 'Sin estado'))}</span></td>
             </tr>`;
         }).join('')
       : '<tr><td colspan="6" class="consulta-empty">No hay clientes en seguimiento.</td></tr>';
@@ -3125,6 +3130,21 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     }
   });
 
+  // Etiqueta visible del CRM; el valor original de Notion permanece intacto.
+  function formatEstadoVisible(value) {
+    const raw = String(value ?? '').trim();
+    return /^nuevo$/i.test(raw) ? 'Inicial' : raw;
+  }
+
+  function estadoPillClass(value) {
+    const raw = String(value ?? '').trim().toLowerCase();
+    if (raw === 'nuevo' || raw === 'inicial') return 'estado-inicial';
+    if (raw === 'en seguimiento' || raw === 'seguimiento') return 'estado-seguimiento';
+    if (raw === 'cerrado - ganado' || raw === 'cerrado | ganado' || raw === 'cerrado ganado') return 'estado-ganado';
+    if (raw === 'cerrado - perdido' || raw === 'cerrado | perdido' || raw === 'cerrado perdido') return 'estado-perdido';
+    return '';
+  }
+
   function renderConsulta() {
     const q = (consultaSearch.value || '').trim().toLowerCase();
     const dir = consultaDireccion.value;
@@ -3143,7 +3163,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <td>${escapeHtml(getClienteField(c, 'mail', 'mailCliente') || '—')}</td>
         <td>${escapeHtml(getClienteField(c, 'puesto', 'puestoCliente') || '—')}</td>
         <td class="forecast">${formatForecast(c.forecast)}</td>
-        <td><span class="estado-pill">${escapeHtml(c.estado || 'Sin estado')}</span></td>
+        <td><span class="estado-pill ${estadoPillClass(c.estado)}">${escapeHtml(formatEstadoVisible(c.estado || 'Sin estado'))}</span></td>
       </tr>`).join('') : '<tr><td colspan="7" class="consulta-empty">No se encontraron clientes.</td></tr>';
 
     consultaStatus.textContent = `${rows.length} cliente${rows.length === 1 ? '' : 's'}`;
@@ -3469,7 +3489,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     const avanceRaw = getClienteField(cliente, 'probabilidad');
     const avancePct = avanceRaw === '' || avanceRaw === null || avanceRaw === undefined ? 0 : (Number(avanceRaw) <= 1 ? Number(avanceRaw) * 100 : Number(avanceRaw));
     const ponderado = forecastActual * avancePct / 100;
-    const estatus = getClienteField(cliente, 'estado', 'estadoLead', 'estado_lead') || '—';
+    const estatus = formatEstadoVisible(getClienteField(cliente, 'estado', 'estadoLead', 'estado_lead') || '—');
     const agencia = getClienteField(cliente,'agencia') || '—';
     const contacto = getClienteField(cliente,'nombreContacto','contactoCliente','nombre_contacto','contacto_cliente','contacto') || '—';
     const puesto = getClienteField(cliente,'puestoCliente','puesto_cliente','puesto') || '—';
@@ -3727,7 +3747,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       ['Mail Agencia', getClienteField(cliente, 'mailAgencia')],
       ['Teléfono Agencia', getClienteField(cliente, 'telefonoAgencia')],
       ['Origen', getClienteField(cliente, 'origen')],
-      ['Estatus', getClienteField(cliente, 'estado', 'estadoLead', 'estado_lead')],
+      ['Estatus', formatEstadoVisible(getClienteField(cliente, 'estado', 'estadoLead', 'estado_lead'))],
       ['Seguimientos', renderSeguimientosFicha(cliente.seguimientos ?? cliente.seguimiento), true, true]
     ];
 
