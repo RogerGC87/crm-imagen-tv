@@ -1371,7 +1371,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <div id="consultaError" class="consulta-error"></div>
         <div class="consulta-table-wrap">
           <table class="consulta-table">
-            <thead><tr><th>Cliente</th><th>Agencia</th><th>Tipo Cliente</th><th>Mail Contacto</th><th>Puesto</th><th>Forecast</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Cliente</th><th>Agencia</th><th>Tipo Cliente</th><th>Nombre Contacto</th><th>Mail Contacto</th><th>Puesto</th><th>Forecast</th><th>Estado</th></tr></thead>
             <tbody id="consultaBody"><tr><td colspan="6" class="consulta-empty">Cargando clientes…</td></tr></tbody>
           </table>
         </div>
@@ -3160,11 +3160,12 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <td><strong>${escapeHtml(c.cliente || '—')}</strong></td>
         <td>${escapeHtml(c.agencia || '—')}</td>
         <td>${escapeHtml(getClienteField(c, 'tipoCliente', 'tipo_cliente') || '—')}</td>
+        <td>${escapeHtml(resolveConsultaContactName(c) || '—')}</td>
         <td>${escapeHtml(resolveConsultaContactValue(c, 'mail') || '—')}</td>
         <td>${escapeHtml(resolveConsultaContactValue(c, 'puesto') || '—')}</td>
         <td class="forecast">${formatForecast(c.forecast)}</td>
         <td><span class="estado-pill ${estadoPillClass(c.estado)}">${escapeHtml(formatEstadoVisible(c.estado || 'Sin estado'))}</span></td>
-      </tr>`).join('') : '<tr><td colspan="7" class="consulta-empty">No se encontraron clientes.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="8" class="consulta-empty">No se encontraron clientes.</td></tr>';
 
     consultaStatus.textContent = `${rows.length} cliente${rows.length === 1 ? '' : 's'}`;
   }
@@ -3325,6 +3326,21 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       return value;
     }
     return '';
+  }
+
+  // Nombre de contacto para la tabla Clientes: prioriza el contacto capturado
+  // directamente en CLIENTES y, si no existe, usa el contacto de agencia vinculado.
+  function resolveConsultaContactName(cliente) {
+    const direct = getClienteFieldFirstNonEmpty(
+      cliente,
+      'contactoCliente', 'contacto_cliente', 'contacto',
+      'contactoAgencia', 'contacto_agencia'
+    );
+    if (direct) return direct;
+    const linked = findAgencyContactForClient(cliente);
+    return linked
+      ? getClienteFieldFirstNonEmpty(linked, 'contacto', 'nombre', 'nombreContacto')
+      : '';
   }
 
   // Resuelve los valores que muestra la tabla Clientes. Primero conserva los
