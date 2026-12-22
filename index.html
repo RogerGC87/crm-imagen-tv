@@ -140,6 +140,7 @@
   .consulta-table-wrap{overflow:auto;border:1px solid var(--border);border-radius:14px}
   .consulta-table{width:100%;border-collapse:collapse;min-width:760px;background:#fff}
   .consulta-table th{background:#f5f7f9;color:#667788;text-transform:uppercase;font-size:11px;letter-spacing:1px;text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .clientes-consulta-table thead th{text-align:center!important}
   .consulta-table td{padding:13px 14px;border-bottom:1px solid #edf0f3;font-size:14px;vertical-align:middle}
   .cierres-table th,.cierres-table td{text-align:center !important}
   #cierresClientInvestmentCard .cierres-table-title,
@@ -1370,7 +1371,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         </div>
         <div id="consultaError" class="consulta-error"></div>
         <div class="consulta-table-wrap">
-          <table class="consulta-table">
+          <table class="consulta-table clientes-consulta-table">
             <thead><tr><th>Cliente</th><th>Agencia</th><th>Tipo Cliente</th><th>Nombre Contacto</th><th>Mail Contacto</th><th>Puesto</th><th>Forecast</th><th>Estado</th></tr></thead>
             <tbody id="consultaBody"><tr><td colspan="6" class="consulta-empty">Cargando clientes…</td></tr></tbody>
           </table>
