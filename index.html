@@ -2890,11 +2890,6 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
 
       contactosData = Array.isArray(data.contactos) ? data.contactos : [];
       contactosLoaded = true;
-      console.info('[CRM DIAGNÓSTICO] notion-contactos respondió:', {
-        total: contactosData.length,
-        direccionSolicitada: params.get('direccion') || '(todas)',
-        ejemploArcaOMC: contactosData.filter(c => normalizeClientKey(getContactoClienteProspecto(c)) === 'ARCA' && normalizeClientKey(c?.agencia) === 'OMC')
-      });
 
       if (isMaster) {
         contactoDireccion.style.display = '';
@@ -3165,8 +3160,8 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         <td><strong>${escapeHtml(c.cliente || '—')}</strong></td>
         <td>${escapeHtml(c.agencia || '—')}</td>
         <td>${escapeHtml(getClienteField(c, 'tipoCliente', 'tipo_cliente') || '—')}</td>
-        <td>${escapeHtml(getClienteFieldFirstNonEmpty(c, 'mailCliente', 'mail_cliente', 'mail') || getAgencyContactFallback(c, 'mail') || '—')}</td>
-        <td>${escapeHtml(getClienteFieldFirstNonEmpty(c, 'puestoCliente', 'puesto_cliente', 'puesto') || getClienteFieldFirstNonEmpty(c, 'puestoAgencia', 'puesto_agencia') || getClienteFieldFirstNonEmpty(findAgencyContactForClient(c) || {}, 'puesto', 'cargo') || '—')}</td>
+        <td>${escapeHtml(resolveConsultaContactValue(c, 'mail') || '—')}</td>
+        <td>${escapeHtml(resolveConsultaContactValue(c, 'puesto') || '—')}</td>
         <td class="forecast">${formatForecast(c.forecast)}</td>
         <td><span class="estado-pill ${estadoPillClass(c.estado)}">${escapeHtml(formatEstadoVisible(c.estado || 'Sin estado'))}</span></td>
       </tr>`).join('') : '<tr><td colspan="7" class="consulta-empty">No se encontraron clientes.</td></tr>';
@@ -3318,17 +3313,35 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     return '';
   }
 
-  // Devuelve el primer dato realmente informado. Ignora campos vacíos o marcadores
-  // de ausencia para que el respaldo de contacto/mail de agencia sí se active.
+  // Devuelve el primer dato realmente informado. Trata como vacío cualquier
+  // variante habitual de guion que pueda llegar desde Notion como marcador.
   function getClienteFieldFirstNonEmpty(cliente, ...keys) {
     for (const key of keys) {
       if (!cliente || cliente[key] === undefined || cliente[key] === null) continue;
       const value = cliente[key];
+      if (typeof value === 'object') continue;
       const normalized = String(value).trim();
-      if (!normalized || normalized === '—' || normalized === '-' || normalized.toLowerCase() === 'null') continue;
+      if (!normalized || /^[\u2010-\u2015\u2212-]+$/.test(normalized) || normalized.toLowerCase() === 'null' || normalized.toLowerCase() === 'undefined') continue;
       return value;
     }
     return '';
+  }
+
+  // Resuelve los valores que muestra la tabla Clientes. Primero conserva los
+  // datos propios del cliente; si están vacíos, toma mail/puesto del contacto
+  // que coincide simultáneamente con Cliente y Agencia en CONTACTOS.
+  function resolveConsultaContactValue(cliente, field) {
+    const direct = field === 'mail'
+      ? getClienteFieldFirstNonEmpty(cliente, 'mailCliente', 'mail_cliente', 'mail')
+      : getClienteFieldFirstNonEmpty(cliente, 'puestoCliente', 'puesto_cliente', 'puesto') ||
+        getClienteFieldFirstNonEmpty(cliente, 'puestoAgencia', 'puesto_agencia');
+    if (direct) return direct;
+
+    const linked = findAgencyContactForClient(cliente);
+    if (!linked) return '';
+    return field === 'mail'
+      ? getClienteFieldFirstNonEmpty(linked, 'mail', 'email', 'correo')
+      : getClienteFieldFirstNonEmpty(linked, 'puesto', 'cargo');
   }
 
   // Resuelve el contacto de agencia desde la base de Contactos cuando el cliente
@@ -4000,25 +4013,6 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       // del primer render para que la tabla no dependa de haber visitado Contactos.
       if (isMasterEmail(email)) contactoDireccion.value = consultaDireccion.value;
       await loadContactos();
-      // DIAGNÓSTICO TEMPORAL: verificar por qué la tabla Clientes no resuelve
-      // el contacto de agencia de Arca. Se registra solo en la consola del navegador.
-      const arcaDebugClient = consultaClientes.find(c => normalizeClientKey(getClienteField(c, 'cliente')) === 'ARCA');
-      if (arcaDebugClient) {
-        const arcaAgencyKey = normalizeClientKey(getClienteField(arcaDebugClient, 'agencia'));
-        const arcaClientKey = normalizeClientKey(getClienteField(arcaDebugClient, 'cliente'));
-        const arcaAgencyCandidates = contactosData.filter(contact => normalizeClientKey(contact?.agencia) === arcaAgencyKey);
-        const arcaExactCandidates = arcaAgencyCandidates.filter(contact => normalizeClientKey(getContactoClienteProspecto(contact)) === arcaClientKey);
-        console.group('[CRM DIAGNÓSTICO] Contacto de agencia para Arca');
-        console.log('Cliente recibido por notion-clientes:', arcaDebugClient);
-        console.log('contactosData cargada:', contactosLoaded, '| total:', contactosData.length);
-        console.log('Agencia / cliente normalizados:', { agencia: arcaAgencyKey, cliente: arcaClientKey });
-        console.log('Contactos de la misma agencia:', arcaAgencyCandidates);
-        console.log('Coincidencias exactas cliente + agencia:', arcaExactCandidates);
-        console.log('Contacto finalmente seleccionado:', findAgencyContactForClient(arcaDebugClient));
-        console.groupEnd();
-      } else {
-        console.warn('[CRM DIAGNÓSTICO] No se encontró Arca en consultaClientes.');
-      }
       if (isMasterEmail(email)) {
         consultaDireccion.style.display = '';
         consultaDireccion.disabled = false;
