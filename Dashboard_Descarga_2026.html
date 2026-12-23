@@ -337,7 +337,7 @@ const monthButton=document.getElementById('monthButton');
 const clientSel=document.getElementById('clientFilter');
 monthNames.forEach((name,index)=>{
  const label=document.createElement('label'); label.className='multi-option';
- const input=document.createElement('input'); input.type='checkbox'; input.value=String(index+1); input.checked=(index+1)===11;
+ const input=document.createElement('input'); input.type='checkbox'; input.value=String(index+1); input.checked=(index+1)===(new Date().getMonth()+1);
  label.append(input,document.createTextNode(' '+name)); monthMenu.appendChild(label);
 });
 const monthActions=document.createElement('div'); monthActions.className='multi-actions';
@@ -349,6 +349,7 @@ const monthChecks=[...monthMenu.querySelectorAll('input[type="checkbox"]')];
 });
 function selectedMonths(){return monthChecks.filter(c=>c.checked).map(c=>Number(c.value))}
 function updateMonthButton(){const a=selectedMonths();monthButton.textContent=a.length===12?'Todos los meses':a.length===0?'Ningún mes':a.map(n=>monthNames[n-1].slice(0,3)).join(', ')}
+updateMonthButton(); // Mostrar también el mes actual en el botón al abrir la vista mensual.
 monthButton.addEventListener('click',()=>{monthMenu.classList.toggle('open');monthButton.setAttribute('aria-expanded',monthMenu.classList.contains('open')?'true':'false')});
 monthChecks.forEach(c=>c.addEventListener('change',()=>{updateMonthButton();render()}));
 document.getElementById('monthAll').addEventListener('click',()=>{monthChecks.forEach(c=>c.checked=true);updateMonthButton();render()});
