@@ -395,8 +395,18 @@
   .bar-list{display:grid;gap:15px}
   .bar-row{display:grid;grid-template-columns:70px 1fr 125px;align-items:center;gap:12px}
   .bar-label{font-weight:900;color:var(--navy);font-size:13px}
-  .bar-track{height:14px;background:#edf1f4;border-radius:999px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:999px;background:var(--group-color,var(--blue));min-width:2px;transition:width .4s ease}
+  .bar-track{height:34px;background:transparent;border-radius:999px;overflow:visible;display:flex;position:relative;align-items:flex-end;padding-bottom:1px;box-sizing:border-box}
+  .bar-fill{height:12px;min-width:0;transition:width .4s ease;border-radius:0}
+  .bar-fill-open{border-radius:999px 0 0 999px}
+  .bar-fill-closed{border-radius:0 999px 999px 0}
+  .bar-segment-label{position:absolute;top:0;transform:translateX(-50%);font-size:10px;line-height:13px;font-weight:800;color:var(--navy);white-space:nowrap;pointer-events:none}
+  .bar-segment-label-open{color:#426b86}
+  .bar-segment-label-closed{color:#244d6b}
+  .bar-fill-open{background:var(--group-color,var(--blue));opacity:.48}
+  .bar-fill-closed{background:var(--group-color,var(--blue));filter:brightness(.68)}
+  .bar-legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:0 0 15px 82px;color:#64748b;font-size:12px}
+  .bar-legend span{display:inline-flex;align-items:center;gap:7px}
+  .bar-legend i{display:inline-block;width:11px;height:11px;border-radius:3px}
   .bar-value{text-align:right;font-weight:800;font-size:13px;color:var(--navy);white-space:nowrap}
   .dash-empty{text-align:center;padding:40px 20px;color:#7a8998}
   .status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1720,7 +1730,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
               <div id="dashboardDirections" class="dir-grid"></div>
             </div>
             <div class="dash-section">
-              <div class="dash-section-title"><h3 id="dashboardChartTitle">Forecast por Dirección</h3><span>Millones de MXN</span></div>
+              <div class="dash-section-title"><h3 id="dashboardChartTitle">Forecast + Cierres por Dirección</h3><span>Millones de MXN · Total de cartera</span></div>
               <div id="dashboardBars" class="bar-list"></div>
             </div>
           </div>
@@ -2305,10 +2315,10 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       const visible = selected ? dashboardClientes.filter(c => c.direccion === selected) : dashboardClientes;
   
       const totalClientes = visible.length;
-      const totalForecast = sumNumbers(visible,'forecast');
-      const totalPonderado = sumNumbers(visible,'forecastPonderado');
+      // El avance de cierres se calcula contra la cartera completa.
+      const totalForecastAll = sumNumbers(visible,'forecast');
 
-      // Normaliza el estatus para identificar de forma consistente los cierres ganados.
+      // Normaliza estatus para separar oportunidades abiertas de cualquier cierre.
       const normalizeKpiStatus = value => {
         const raw = String(value || '').trim().toLowerCase()
           .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -2319,22 +2329,29 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
         if (['cerrado ganado', 'cerrado ganada', 'ganado', 'ganada', 'closed won'].includes(raw)) return 'cerrado ganado';
         return raw;
       };
-      const closedWonClients = visible.filter(c =>
-        normalizeKpiStatus(getClienteField(c, 'estado', 'estadoLead', 'estado_lead', 'estatus')) === 'cerrado ganado'
-      );
+      const getKpiStatus = c =>
+        normalizeKpiStatus(getClienteField(c, 'estado', 'estadoLead', 'estado_lead', 'estatus'));
+      const isClosedKpiStatus = status =>
+        status.includes('cerrad') || status.includes('ganad') ||
+        status.includes('perdid') || status.includes('completad');
+      const openClients = visible.filter(c => !isClosedKpiStatus(getKpiStatus(c)));
+      const openForecast = sumNumbers(openClients, 'forecast');
+      const openPonderado = sumNumbers(openClients, 'forecastPonderado');
+      const closedWonClients = visible.filter(c => getKpiStatus(c) === 'cerrado ganado');
       const closedWonForecast = sumNumbers(closedWonClients, 'forecast');
 
       document.getElementById('dashTotalClientes').textContent = totalClientes.toLocaleString('es-MX');
-      document.getElementById('dashTotalForecast').textContent = formatForecast(totalForecast);
-      document.getElementById('dashTotalPonderadoSub').textContent = `Ponderado: ${formatForecast(totalPonderado)}`;
-      document.getElementById('dashForecastTypeBreakdown').innerHTML = renderForecastByClientType(visible);
+      // La tarjeta central y su desglose consideran solo oportunidades no cerradas.
+      document.getElementById('dashTotalForecast').textContent = formatForecast(openForecast);
+      document.getElementById('dashTotalPonderadoSub').textContent = `Ponderado: ${formatForecast(openPonderado)}`;
+      document.getElementById('dashForecastTypeBreakdown').innerHTML = renderForecastByClientType(openClients);
       document.getElementById('dashTotalCerradoGanado').textContent = formatForecast(closedWonForecast);
       document.getElementById('dashTotalCerradoGanadoSub').textContent =
         `${closedWonClients.length.toLocaleString('es-MX')} clientes cerrados ganados`;
       document.getElementById('dashClosedWonClientProgress').textContent =
         `${totalClientes ? Math.round((closedWonClients.length / totalClientes) * 100) : 0}%`;
       document.getElementById('dashClosedWonAmountProgress').textContent =
-        `${totalForecast ? Math.round((closedWonForecast / totalForecast) * 100) : 0}%`;
+        `${totalForecastAll ? Math.round((closedWonForecast / totalForecastAll) * 100) : 0}%`;
       const top10ClosedWon = [...closedWonClients]
         .sort((a, b) => (Number(b.forecast) || 0) - (Number(a.forecast) || 0))
         .slice(0, 10);
@@ -2349,11 +2366,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
 
       // Top 10 prospectos: oportunidades abiertas con Forecast positivo.
       // Se excluye cualquier estatus que ya represente un cierre.
-      const openProspects = visible.filter(c => {
-        const status = normalizeKpiStatus(getClienteField(c, 'estado', 'estadoLead', 'estado_lead', 'estatus'));
-        const isClosed = status.includes('cerrad') || status.includes('ganad') || status.includes('perdid') || status.includes('completad');
-        return !isClosed && (Number(c.forecast) || 0) > 0;
-      });
+      const openProspects = openClients.filter(c => (Number(c.forecast) || 0) > 0);
       const top10Prospects = [...openProspects]
         .sort((a, b) => (Number(b.forecast) || 0) - (Number(a.forecast) || 0))
         .slice(0, 10);
@@ -2486,6 +2499,30 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
     }
 
     function renderDashboardByDirection(visible, selected){
+      // Las tarjetas por Dirección/Gerente usan el mismo criterio que la tarjeta
+      // principal: Forecast, ponderado, número de clientes y desglose solo abiertos.
+      // El avance, en cambio, se calcula contra el universo completo de la cartera.
+      const normalizeCardStatus = value => String(value || '').trim().toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[–—_|-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const isClosedCardClient = client => {
+        const status = normalizeCardStatus(getClienteField(client, 'estado', 'estadoLead', 'estado_lead', 'estatus'));
+        return status.includes('cerrad') || status.includes('ganad') ||
+          status.includes('perdid') || status.includes('completad');
+      };
+      const buildGroup = (label, items) => {
+        const openItems = items.filter(client => !isClosedCardClient(client));
+        const closedWon = getClosedWonSummary(items);
+        const totalForecast = sumNumbers(items, 'forecast');
+        return {
+          label, items, openItems, totalClientes: items.length,
+          clientes: openItems.length,
+          forecast: sumNumbers(openItems, 'forecast'),
+          ponderado: sumNumbers(openItems, 'forecastPonderado'),
+          totalForecast, closedWon
+        };
+      };
+
       let groups;
       if (selected) {
         const byGerente = {};
@@ -2495,24 +2532,12 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
           byGerente[gerente].push(c);
         });
         groups = Object.entries(byGerente)
-          .map(([gerente, items]) => ({
-            label: gerente,
-            items,
-            clientes: items.length,
-            forecast: sumNumbers(items,'forecast'),
-            ponderado: sumNumbers(items,'forecastPonderado')
-          }))
+          .map(([gerente, items]) => buildGroup(gerente, items))
           .sort((a,b) => b.forecast - a.forecast);
       } else {
         groups = ['LAH','GS','BI','JA'].map(dir => {
           const items = visible.filter(c => c.direccion === dir);
-          return {
-            label: dir,
-            items,
-            clientes: items.length,
-            forecast: sumNumbers(items,'forecast'),
-            ponderado: sumNumbers(items,'forecastPonderado')
-          };
+          return buildGroup(dir, items);
         }).filter(g => g.items.length || !selected);
       }
   
@@ -2525,7 +2550,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
   
       document.getElementById('dashboardScopeLabel').textContent = selected ? `Dirección ${selected}` : 'Todas las direcciones';
       document.getElementById('dashboardSummaryTitle').textContent = selected ? `Resumen por Gerente — ${selected}` : 'Resumen por Dirección Comercial';
-      document.getElementById('dashboardChartTitle').textContent = selected ? `Forecast por Gerente — ${selected}` : 'Forecast por Dirección';
+      document.getElementById('dashboardChartTitle').textContent = selected ? `Forecast + Cierres por Gerente — ${selected}` : 'Forecast + Cierres por Dirección';
   
       document.getElementById('dashboardDirections').innerHTML = groups.map(g => `
         <div class="dir-card" style="${getDashboardGroupStyle(g.label, selected)}">
@@ -2540,28 +2565,41 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
             </div>
             <div class="dir-kpi-column">
               <div class="dir-kpi-heading">Cerrado</div>
-              <div class="dir-kpi-primary">${formatForecast(getClosedWonSummary(g.items).monto)}</div>
+              <div class="dir-kpi-primary">${formatForecast(g.closedWon.monto)}</div>
               <div class="dir-kpi-caption">Inversión</div>
-              <div class="dir-kpi-amount">${getClosedWonSummary(g.items).clientes.toLocaleString('es-MX')} clientes</div>
+              <div class="dir-kpi-amount">${g.closedWon.clientes.toLocaleString('es-MX')} clientes</div>
             </div>
             <div class="dir-kpi-column">
               <div class="dir-kpi-heading">Avance</div>
-              <div class="dir-kpi-primary">${g.forecast ? Math.round((getClosedWonSummary(g.items).monto / g.forecast) * 100) : 0}%</div>
+              <div class="dir-kpi-primary">${g.totalForecast ? Math.round((g.closedWon.monto / g.totalForecast) * 100) : 0}%</div>
               <div class="dir-kpi-caption">Inversión</div>
-              <div class="dir-kpi-amount">${g.clientes ? Math.round((getClosedWonSummary(g.items).clientes / g.clientes) * 100) : 0}%</div>
+              <div class="dir-kpi-amount">${g.totalClientes ? Math.round((g.closedWon.clientes / g.totalClientes) * 100) : 0}%</div>
               <div class="dir-kpi-caption">Clientes</div>
             </div>
           </div>
-          ${renderForecastByClientType(g.items)}
+          ${renderForecastByClientType(g.openItems)}
         </div>`).join('') || '<div class="dash-empty">No hay información para esta dirección.</div>';
   
-      const maxForecast = Math.max(...groups.map(g => g.forecast), 0);
-      document.getElementById('dashboardBars').innerHTML = groups.map(g => `
+      // La gráfica representa el total abierto + cerrado ganado. Cada barra
+      // conserva la proporción de ambos componentes con dos tonalidades.
+      const chartGroups = groups.map(g => ({...g, chartTotal: g.forecast + g.closedWon.monto}));
+      const maxChartTotal = Math.max(...chartGroups.map(g => g.chartTotal), 0);
+      document.getElementById('dashboardBars').innerHTML = chartGroups.map(g => {
+        const openWidth = g.chartTotal ? (g.forecast / g.chartTotal) * 100 : 0;
+        const closedWidth = g.chartTotal ? (g.closedWon.monto / g.chartTotal) * 100 : 0;
+        const totalWidth = maxChartTotal ? (g.chartTotal / maxChartTotal) * 100 : 0;
+        return `
         <div class="bar-row" style="${getDashboardGroupStyle(g.label, selected)}">
           <div class="bar-label" title="${g.label}">${g.label}</div>
-          <div class="bar-track"><div class="bar-fill" style="width:${maxForecast ? (g.forecast/maxForecast)*100 : 0}%"></div></div>
-          <div class="bar-value">${formatForecast(g.forecast)}</div>
-        </div>`).join('') || '<div class="dash-empty">Sin datos.</div>';
+          <div class="bar-track" title="Forecast abierto: ${formatForecast(g.forecast)} (${Math.round(openWidth)}%) · Cerrado ganado: ${formatForecast(g.closedWon.monto)} (${Math.round(closedWidth)}%)">
+            <span class="bar-segment-label bar-segment-label-open" style="left:${totalWidth * openWidth / 200}%">${formatForecast(g.forecast)} · ${Math.round(openWidth)}%</span>
+            <span class="bar-segment-label bar-segment-label-closed" style="left:${totalWidth * (openWidth + closedWidth / 2) / 100}%">${formatForecast(g.closedWon.monto)} · ${Math.round(closedWidth)}%</span>
+            <div class="bar-fill bar-fill-open" style="width:${(totalWidth * openWidth / 100)}%"></div>
+            <div class="bar-fill bar-fill-closed" style="width:${(totalWidth * closedWidth / 100)}%"></div>
+          </div>
+          <div class="bar-value">${formatForecast(g.chartTotal)}</div>
+        </div>`;
+      }).join('') || '<div class="dash-empty">Sin datos.</div>';
     }
   
     function renderDashboardByAgency(visible, selected){
