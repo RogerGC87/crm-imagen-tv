@@ -53,17 +53,19 @@ thead th:first-child, #tbody td:first-child { text-align:left !important; }
 #tbody .director-toggle { text-align:left; }
 #tbody .manager-row td:first-child { padding-left:28px; text-align:left !important; }
 
-.director-panel .tablewrap{overflow-x:auto}
-.director-panel table{width:100%;min-width:900px;table-layout:fixed}
-.director-panel th,.director-panel td{padding:11px 7px;font-size:12px;white-space:normal;overflow-wrap:normal;word-break:normal}
-.director-panel th:first-child,.director-panel td:first-child{width:17%;text-align:left}
-.director-panel th:nth-child(2),.director-panel td:nth-child(2){width:12%}
-.director-panel th:nth-child(3),.director-panel td:nth-child(3){width:15%}
+.director-panel .tablewrap{overflow-x:hidden}
+.director-panel table{width:100%;min-width:0;table-layout:fixed}
+.director-panel th,.director-panel td{padding:11px 5px;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.director-panel th:first-child,.director-panel td:first-child{width:16%;text-align:left}
+.director-panel th:nth-child(2),.director-panel td:nth-child(2),
+.director-panel th:nth-child(3),.director-panel td:nth-child(3),
 .director-panel th:nth-child(4),.director-panel td:nth-child(4){width:12%}
-.director-panel th:nth-child(5),.director-panel td:nth-child(5){width:13%}
-.director-panel th:nth-child(6),.director-panel td:nth-child(6){width:12%}
-.director-panel th:nth-child(7),.director-panel td:nth-child(7){width:10%}
-.director-panel th:nth-child(8),.director-panel td:nth-child(8){width:9%}
+.director-panel th:nth-child(5),.director-panel td:nth-child(5),
+.director-panel th:nth-child(6),.director-panel td:nth-child(6){width:14%}
+.director-panel th:nth-child(7),.director-panel td:nth-child(7),
+.director-panel th:nth-child(8),.director-panel td:nth-child(8){width:10%}
+.director-panel th{line-height:1.2;overflow-wrap:normal;word-break:normal}
+.director-panel td{overflow-wrap:anywhere}
 .cutoff-label{margin-left:auto;color:#64748b;font-size:12px;font-weight:600;align-self:center;white-space:nowrap}\n@media(max-width:700px){.cutoff-label{width:100%;margin-left:0}}\n
 .secure-dashboard-status{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#f3f6fa;padding:24px;text-align:center}
 .secure-dashboard-status-card{max-width:520px;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 32px;box-shadow:0 8px 28px rgba(15,23,42,.08);color:#19324f}
@@ -109,7 +111,7 @@ thead th:first-child, #tbody td:first-child { text-align:left !important; }
 <div class="card"><div class="klabel">Cumplimiento</div><div class="kvalue" id="kcomp">—</div><div class="kfoot"></div></div>
 </section>
 <div class="comparison-layout">
-<div class="panel director-panel"><div class="panelhead"><h2>Comparativo por Director</h2><span class="tag">Millones de MXN · Importe Final</span></div><div class="tablewrap"><table><thead><tr><th>Director / Gerente</th><th>Descarga 2025</th><th>Presupuesto 2026</th><th>Descarga 2026</th><th>Vs. Año Anterior</th><th>% vs. Año Anterior</th><th>Vs. Ppto.</th><th>% vs. Ppto.</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
+<div class="panel director-panel"><div class="panelhead"><h2>Comparativo por Director</h2><span class="tag">Millones de MXN · Importe Final</span></div><div class="tablewrap"><table><thead><tr><th>Director /<br>Gerente</th><th>Descarga<br>2025</th><th>Presupuesto<br>2026</th><th>Descarga<br>2026</th><th>Vs. Año Anterior</th><th>% vs. Año Anterior</th><th>Vs. Ppto.</th><th>% vs. Ppto.</th></tr></thead><tbody id="tbody"></tbody></table></div></div>
 <div class="panel unit-panel"><div class="panelhead"><h2>Presupuesto por unidad</h2><span class="tag">Descarga 2026 vs. Ppto.</span></div><div class="chartbox unit-chartbox"><canvas id="unitChart"></canvas></div></div>
 </div>
 <section id="monthlyView" class="panel monthly-panel" hidden>
