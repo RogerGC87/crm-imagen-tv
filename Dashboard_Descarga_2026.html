@@ -84,6 +84,42 @@ thead th:first-child, #tbody td:first-child { text-align:left !important; }
 .filters #clearMonths{flex:0 0 auto}
 .filters .cutoff-label{flex:0 0 auto}
 @media(max-width:760px){.filters{flex-wrap:wrap;white-space:normal;overflow:visible}.monthly-top-filters:not([hidden]){display:contents}.filters>#director,.filters>#unitMulti,.filters #monthMulti,.filters #clientFilter{flex:1 1 180px}.page-heading{align-items:flex-start;flex-direction:column}.view-switch{width:100%}.view-btn{flex:1}.monthly-top-filters select{min-width:150px;flex:1}.monthly-filters{align-items:stretch}.monthly-filters label{width:auto}}
+
+/* Ajuste de tabla mensual: mostrar todas las columnas sin desplazamiento horizontal */
+.monthly-comparison-panel .tablewrap{overflow-x:hidden;width:100%}
+.monthly-comparison-panel .monthly-table{
+  width:100%;
+  min-width:0;
+  table-layout:fixed;
+  font-size:10px;
+}
+.monthly-comparison-panel .monthly-table th{
+  padding:8px 3px;
+  font-size:10px;
+  line-height:1.15;
+  text-align:center!important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.monthly-comparison-panel .monthly-table td{
+  padding:8px 3px;
+  font-size:10px;
+  white-space:nowrap;
+}
+.monthly-comparison-panel .monthly-table th:first-child,
+.monthly-comparison-panel .monthly-table td:first-child{
+  width:9%;
+  min-width:0;
+}
+.monthly-comparison-panel .monthly-table th:first-child{text-align:center!important}
+.monthly-comparison-panel .monthly-table td:first-child{text-align:left!important}
+.monthly-comparison-panel .monthly-table .monthly-child td:first-child{padding-left:12px}
+.monthly-comparison-panel .monthly-table .monthly-client td:first-child{padding-left:18px}
+@media(max-width:760px){
+  .monthly-comparison-panel .tablewrap{overflow-x:auto}
+  .monthly-comparison-panel .monthly-table{min-width:850px}
+}
+
 </style></head><body>
 <div id="secureDashboardStatus" class="secure-dashboard-status"><div class="secure-dashboard-status-card"><h2>Validando acceso…</h2><p>Conectando con CRM VENTAS.</p></div></div><main>
 <div class="page-heading"><h1 id="pageTitle">DESCARGA 2026 | ACUMULADA A LA SEMANA</h1><div class="view-switch" role="group" aria-label="Cambiar vista"><button type="button" id="weeklyMode" class="view-btn active">SEMANAL</button><button type="button" id="monthlyMode" class="view-btn">MENSUAL</button></div></div>
