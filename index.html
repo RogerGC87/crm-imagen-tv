@@ -2241,7 +2241,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       'Convenio Agencia'
     ];
 
-    function renderForecastByClientType(items){
+    function renderForecastByClientType(items, title = 'TIPO DE CLIENTE | FORECAST'){
       const totals = Object.fromEntries(DASHBOARD_CLIENT_TYPES.map(type => [type, 0]));
       let unclassified = 0;
       items.forEach(client => {
@@ -2254,7 +2254,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       if (unclassified !== 0) rows.push({ label: 'Sin clasificar', value: unclassified });
       return `
         <div class="dir-type-breakdown">
-          <div class="dir-type-title">Forecast por tipo de cliente</div>
+          <div class="dir-type-title">${escapeHtml(title)}</div>
           ${rows.map(row => `<div class="dir-type-row"><span>${escapeHtml(row.label)}</span><strong>${formatForecast(row.value)}</strong></div>`).join('')}
         </div>`;
     }
@@ -2344,7 +2344,7 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
       // La tarjeta central y su desglose consideran solo oportunidades no cerradas.
       document.getElementById('dashTotalForecast').textContent = formatForecast(openForecast);
       document.getElementById('dashTotalPonderadoSub').textContent = `Ponderado: ${formatForecast(openPonderado)}`;
-      document.getElementById('dashForecastTypeBreakdown').innerHTML = renderForecastByClientType(openClients);
+      document.getElementById('dashForecastTypeBreakdown').innerHTML = renderForecastByClientType(openClients, 'TIPO DE CLIENTE | FORECAST');
       document.getElementById('dashTotalCerradoGanado').textContent = formatForecast(closedWonForecast);
       document.getElementById('dashTotalCerradoGanadoSub').textContent =
         `${closedWonClients.length.toLocaleString('es-MX')} clientes cerrados ganados`;
@@ -2577,7 +2577,14 @@ button,.home-card,.back-btn,.logout-btn,.crm-nav-item{font-family:inherit}.modal
               <div class="dir-kpi-caption">Clientes</div>
             </div>
           </div>
-          ${renderForecastByClientType(g.openItems)}
+          ${renderForecastByClientType(
+            g.openItems.concat(g.items.filter(client => {
+              const status = String(getClienteField(client, 'estado', 'estadoLead', 'estado_lead', 'estatus') || '').trim().toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[–—_|-]+/g, ' ').replace(/\s+/g, ' ').trim();
+              return status === 'cerrado ganado';
+            })),
+            'TIPO DE CLIENTE | CIERRES + FORECAST'
+          )}
         </div>`).join('') || '<div class="dash-empty">No hay información para esta dirección.</div>';
   
       // La gráfica representa el total abierto + cerrado ganado. Cada barra
